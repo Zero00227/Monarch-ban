@@ -1,278 +1,1592 @@
 <!DOCTYPE html>
-<html lang="fr" data-mode="dark">
+<html lang="fr">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ban Engine — console de bannissement WhatsApp</title>
-<meta name="description" content="Console de campagne de bannissement WhatsApp : armement de relais, surfaces de signalement, scripts Baileys et tableau de progression.">
-<meta name="theme-color" content="#03060d">
-<meta property="og:title" content="Ban Engine">
-<meta property="og:description" content="Signal réel multi-surfaces, sans notification côté cible.">
-<meta property="og:type" content="website">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Share+Tech+Mono&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/css/style.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#03060f">
+<title>MONARQUE BAN — DARK JUSTICE</title>
+<style>
+:root{
+  --bg:#03060f;--panel:#070d1a;--panel-2:#0a1222;--line:#12294d;
+  --neon:#00a2ff;--cyan:#00e5ff;--red:#ff1f3d;--green:#00ff9d;
+  --text:#cfe3ff;--dim:#6a86ad;--amber:#ffb020;--violet:#a06bff;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;
+  background:
+    radial-gradient(ellipse 80% 60% at 50% -10%, #062040 0%, transparent 60%),
+    radial-gradient(ellipse 60% 50% at 90% 110%, #0a1a35 0%, transparent 55%),
+    var(--bg);
+  color:var(--text);font-family:'Inter','Segoe UI',Roboto,sans-serif;
+  display:flex;flex-direction:column;align-items:center;justify-content:flex-start;
+  min-height:100vh;min-height:100dvh;
+  overflow-x:hidden;-webkit-text-size-adjust:100%;
+}
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:linear-gradient(rgba(0,162,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(0,162,255,.045) 1px,transparent 1px);
+  background-size:44px 44px;
+  mask-image:radial-gradient(ellipse at center,#000 20%,transparent 80%);
+  -webkit-mask-image:radial-gradient(ellipse at center,#000 20%,transparent 80%);
+}
+.hidden{display:none!important}
+
+/* ---- CRÂNES QUI TOMBENT ---- */
+#skulls{position:fixed;inset:0;pointer-events:none;z-index:3;overflow:hidden}
+.skull{
+  position:absolute;top:0;width:var(--s);height:calc(var(--s) * 1.13);
+  color:#c3e7ff;opacity:0;
+  filter:drop-shadow(0 0 6px rgba(0,229,255,.45));
+  animation-name:skullFall;animation-timing-function:linear;animation-fill-mode:both;
+}
+.skull svg{width:100%;height:100%;display:block}
+@keyframes skullFall{
+  0%{transform:translate3d(0,-20vh,0) rotate(var(--r0));opacity:0}
+  10%{opacity:var(--o)}
+  88%{opacity:var(--o)}
+  100%{transform:translate3d(var(--dx),120vh,0) rotate(var(--r1));opacity:0}
+}
+
+/* ---- HALO ROUGE SUR STINGER ---- */
+#pulse{
+  position:fixed;inset:0;pointer-events:none;z-index:2;opacity:0;
+  background:radial-gradient(ellipse at center,transparent 32%,rgba(255,31,61,.3) 100%);
+}
+#pulse.on{animation:blood 1.1s ease-out}
+@keyframes blood{0%{opacity:0}18%{opacity:1}100%{opacity:0}}
+
+#lock{position:fixed;inset:0;z-index:999;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(ellipse at 50% 30%,#07213f 0%,#03060f 65%)}
+.lock-card{width:100%;max-width:370px;background:var(--panel);border:1.5px solid var(--neon);border-radius:16px;padding:34px 24px;text-align:center;animation:edge 3.6s infinite ease-in-out}
+@keyframes edge{
+  0%,100%{border-color:rgba(0,162,255,.45);box-shadow:0 0 18px rgba(0,162,255,.18),inset 0 0 22px rgba(0,162,255,.05)}
+  50%{border-color:rgba(0,229,255,.95);box-shadow:0 0 40px rgba(0,162,255,.55),inset 0 0 32px rgba(0,162,255,.14)}
+}
+.lock-glyph{font-size:46px;color:var(--cyan);line-height:1;text-shadow:0 0 10px var(--neon),0 0 28px rgba(0,162,255,.7);animation:flicker 5s infinite}
+@keyframes flicker{
+  0%,17%,21%,24%,52%,56%,100%{opacity:1;text-shadow:0 0 10px var(--neon),0 0 28px rgba(0,162,255,.75),0 0 55px rgba(0,162,255,.45)}
+  19%,23%,54%{opacity:.45;text-shadow:0 0 4px var(--neon)}
+}
+.lock-card h1{color:#fff;font-size:19px;letter-spacing:4px;margin:14px 0 4px;text-transform:uppercase}
+.lock-sub{font-size:9.5px;color:var(--dim);letter-spacing:3px;margin:0 0 24px;font-weight:700}
+#pass{width:100%;padding:14px;background:#050b16;border:1px solid var(--line);border-radius:8px;color:#fff;font-size:16px;letter-spacing:3px;text-align:center;outline:none;transition:.25s;font-family:inherit}
+#pass:focus{border-color:var(--cyan);box-shadow:0 0 16px rgba(0,229,255,.35)}
+#unlock{width:100%;margin-top:14px;padding:14px;border:1.5px solid var(--cyan);border-radius:8px;background:rgba(0,162,255,.1);color:#fff;font-weight:800;font-size:12px;letter-spacing:2px;text-transform:uppercase;cursor:pointer;transition:.25s;font-family:inherit}
+#unlock:hover{background:var(--cyan);color:#001018;box-shadow:0 0 26px rgba(0,229,255,.7)}
+#lockMsg{min-height:18px;font-size:11px;letter-spacing:1.5px;font-weight:700;color:var(--red);margin:12px 0 0}
+.shake{animation:shake .4s}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-9px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(4px)}}
+.lock-foot{font-size:9.5px;color:#31527a;letter-spacing:2px;margin-top:20px}
+
+.wrap{width:100%;max-width:490px;margin:auto;padding:20px 16px calc(48px + env(safe-area-inset-bottom));position:relative;z-index:4}
+.card{background:linear-gradient(180deg,var(--panel),var(--panel-2));border:1.5px solid var(--neon);border-radius:14px;padding:22px 18px;position:relative;overflow:hidden;animation:edge 4s infinite ease-in-out}
+.card::after{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:linear-gradient(90deg,transparent,var(--cyan),transparent);animation:sweep 3.5s linear infinite}
+@keyframes sweep{0%{transform:translateY(0);opacity:0}10%{opacity:1}90%{opacity:1}100%{transform:translateY(900px);opacity:0}}
+.top{display:flex;justify-content:space-between;align-items:center;font-size:9px;letter-spacing:2px;color:#3b5f8a;margin-bottom:12px;font-weight:700}
+.led{color:var(--green);display:inline-flex;align-items:center;gap:5px}
+.led::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 10px var(--green);animation:blink 1.4s steps(1) infinite}
+@keyframes blink{0%,60%{opacity:1}61%,100%{opacity:.15}}
+h1.title{color:#fff;font-size:21px;letter-spacing:3px;margin:0 0 4px;text-align:center;text-transform:uppercase;animation:flicker 6s infinite}
+h1.title span{color:var(--cyan)}
+.sub{font-size:9px;color:#3b5f8a;letter-spacing:4px;margin-bottom:18px;font-weight:800;text-align:center}
+label{display:block;text-align:left;font-size:10px;letter-spacing:1.4px;color:var(--dim);margin-bottom:6px;margin-left:2px;font-weight:700;text-transform:uppercase}
+input,select,textarea{width:100%;padding:12px;margin-bottom:12px;background:#050b16;border:1px solid var(--line);color:#fff;border-radius:7px;outline:none;transition:.25s;font-family:inherit;font-size:16px}
+input:focus,select:focus,textarea:focus{border-color:var(--cyan);box-shadow:0 0 14px rgba(0,229,255,.28)}
+select{appearance:none;cursor:pointer;background-image:linear-gradient(45deg,transparent 50%,var(--cyan) 50%),linear-gradient(135deg,var(--cyan) 50%,transparent 50%);background-position:calc(100% - 18px) 50%,calc(100% - 13px) 50%;background-size:5px 5px,5px 5px;background-repeat:no-repeat}
+textarea{resize:vertical;min-height:60px;line-height:1.5}
+.row{display:flex;gap:10px;margin-top:4px}
+.btn{flex:1;padding:14px 8px;cursor:pointer;border-radius:7px;border:1.5px solid transparent;font-size:11px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;background:transparent;color:#fff;transition:.25s;font-family:inherit}
+.ban{border-color:var(--red);background:rgba(255,31,61,.08);animation:pulseRed 2.2s infinite ease-in-out}
+@keyframes pulseRed{0%,100%{box-shadow:0 0 6px rgba(255,31,61,.3);border-color:rgba(255,31,61,.55)}50%{box-shadow:0 0 22px rgba(255,31,61,.85);border-color:var(--red)}}
+.ban:hover,.ban:active{background:var(--red);color:#14020a}
+.unban{border-color:var(--green);background:rgba(0,255,157,.07);animation:pulseGreen 2.2s infinite ease-in-out}
+@keyframes pulseGreen{0%,100%{box-shadow:0 0 6px rgba(0,255,157,.3);border-color:rgba(0,255,157,.55)}50%{box-shadow:0 0 22px rgba(0,255,157,.8);border-color:var(--green)}}
+.unban:hover,.unban:active{background:var(--green);color:#00140c}
+
+.panel{background:#060c17;border:1px solid #142b4d;border-radius:9px;padding:12px;margin-bottom:12px}
+.panel h3{margin:0 0 10px;font-size:10.5px;letter-spacing:1.6px;color:var(--cyan);text-transform:uppercase}
+.out{display:none;margin-top:16px;border-top:1px dashed #1b3459;padding-top:14px}
+.out label{color:var(--cyan)}
+.prev{background:#02060d;border:1px solid #142b4d;border-radius:6px;padding:10px;font-size:11.5px;color:var(--cyan);margin-bottom:10px;word-break:break-word;font-weight:700}
+#body{min-height:150px;background:#02060d;color:#9fc0e6;font-size:13px}
+.mini{display:flex;gap:8px;margin-top:4px}
+.mini button{flex:1;padding:11px 6px;font-size:9.5px;letter-spacing:1px;font-weight:800;text-transform:uppercase;background:#0a1424;border:1px solid #1d3a63;border-radius:6px;color:var(--text);cursor:pointer;transition:.2s;font-family:inherit}
+.mini button:hover,.mini button:active{border-color:var(--cyan);color:var(--cyan);box-shadow:0 0 14px rgba(0,229,255,.3)}
+.primary{display:block;width:100%;text-align:center;text-decoration:none;padding:15px;margin-top:10px;border:0;border-radius:7px;background:var(--cyan);color:#001019;font-weight:900;font-size:11.5px;letter-spacing:1.4px;text-transform:uppercase;cursor:pointer;transition:.25s;font-family:inherit}
+.primary:hover,.primary:active{box-shadow:0 0 28px rgba(0,229,255,.8)}
+.ghost{display:block;width:100%;text-align:center;text-decoration:none;padding:12px 8px;margin-top:8px;border:1px solid #1d3a63;border-radius:7px;background:#070f1d;color:var(--dim);font-weight:800;font-size:10px;letter-spacing:1.2px;text-transform:uppercase;cursor:pointer;font-family:inherit;transition:.2s}
+.ghost:hover,.ghost:active{color:var(--cyan);border-color:var(--cyan)}
+.hint{font-size:10px;color:#3b5f8a;margin:8px 0 0;line-height:1.5}
+.hint b{color:#5b86bd}
+.batches{display:grid;grid-template-columns:repeat(auto-fit,minmax(58px,1fr));gap:6px;margin-top:10px}
+.batches button{padding:9px 2px;font-size:9.5px;font-weight:800;letter-spacing:.4px;background:#0a1424;border:1px solid #1d3a63;border-radius:6px;color:var(--dim);cursor:pointer;font-family:inherit;transition:.2s}
+.batches button:hover{border-color:var(--cyan);color:var(--cyan)}
+.batches button.sel{background:rgba(0,162,255,.16);border-color:var(--cyan);color:#fff;box-shadow:0 0 14px rgba(0,229,255,.4)}
+
+.intel{border-color:#1f5f8a;background:linear-gradient(180deg,#071527,#060c17)}
+.intel h3{color:var(--amber)}
+.irow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid #0e2036;font-size:11.5px}
+.irow:last-of-type{border-bottom:0}
+.irow .k{color:#5b86bd;letter-spacing:.6px;font-size:10px;text-transform:uppercase;font-weight:700}
+.irow .v{font-weight:800;text-align:right}
+.v-ok{color:var(--green)}
+.v-warn{color:var(--amber)}
+.v-bad{color:var(--red)}
+.v-neu{color:#8fb0d6}
+.dif{height:6px;background:#0d1c30;border-radius:3px;overflow:hidden;margin-top:9px}
+.dif i{display:block;height:100%;width:0;transition:width .4s}
+#recBox{margin-top:11px;border:1px solid #2a5f3f;background:rgba(0,255,157,.05);border-radius:7px;padding:11px;display:none}
+#recBox strong{color:var(--green);display:block;font-size:11px;letter-spacing:1px;margin-bottom:5px;text-transform:uppercase}
+#recBox p{margin:0;font-size:11px;color:#8fb0d6;line-height:1.5}
+#recBox .rz{color:var(--cyan);font-weight:800}
+#probeBtn{margin-top:9px}
+
+.chk{display:flex;align-items:flex-start;gap:9px;padding:7px 0;border-bottom:1px solid #0e1e34;cursor:pointer}
+.chk:last-of-type{border-bottom:0}
+.chk input{appearance:none;width:17px;height:17px;flex:0 0 17px;margin:1px 0 0;background:#040a14;border:1.5px solid #22456e;border-radius:4px;cursor:pointer;transition:.2s;position:relative}
+.chk input:checked{background:var(--green);border-color:var(--green);box-shadow:0 0 12px rgba(0,255,157,.6)}
+.chk input:checked::after{content:"✓";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#00140c;font-size:12px;font-weight:900}
+.chk span{font-size:11px;line-height:1.4;color:#8fb0d6}
+.chk input:checked + span{color:#3f6a4f;text-decoration:line-through}
+.counter{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;background:#040a14;border:1px solid #142b4d;border-radius:7px;padding:9px 11px}
+.counter .lab{font-size:10px;letter-spacing:1px;color:var(--dim);font-weight:700;text-transform:uppercase}
+.counter .ctl{display:flex;align-items:center;gap:9px}
+.counter button{width:30px;height:30px;border-radius:6px;border:1px solid #1d3a63;background:#0a1424;color:#fff;font-weight:900;font-size:16px;cursor:pointer;font-family:inherit;line-height:1}
+.counter button:hover{border-color:var(--cyan);color:var(--cyan)}
+#repCount{font-size:15px;font-weight:900;color:var(--green);min-width:26px;text-align:center}
+.bar{height:5px;background:#0d1c30;border-radius:3px;overflow:hidden;margin-top:10px}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--neon),var(--green));transition:width .4s;box-shadow:0 0 12px var(--neon)}
+#scoreTxt{font-size:10px;letter-spacing:1px;color:var(--dim);margin-top:7px;font-weight:700}
+#scoreTxt b{color:var(--amber)}
+#netInfo{font-size:10px;margin-top:8px;min-height:13px;font-weight:700}
+
+.lvl{display:flex;gap:6px;margin-bottom:12px}
+.lvl button{flex:1;padding:10px 4px;font-size:9.5px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;background:#080f1d;border:1px solid #1d3a63;border-radius:6px;color:var(--dim);cursor:pointer;font-family:inherit;transition:.2s}
+.lvl button.sel{color:#fff;border-color:var(--violet);background:rgba(160,107,255,.14);box-shadow:0 0 14px rgba(160,107,255,.4)}
+
+.tools{display:flex;gap:8px;margin-top:12px}
+.tools button{flex:1;padding:11px 4px;font-size:9.5px;font-weight:800;letter-spacing:1px;text-transform:uppercase;background:#060d1a;border:1px solid #16304f;border-radius:6px;color:var(--dim);cursor:pointer;transition:.2s;font-family:inherit}
+.tools button:hover{border-color:var(--cyan);color:var(--cyan)}
+.tools button.on{color:var(--cyan);border-color:var(--cyan);box-shadow:0 0 14px rgba(0,229,255,.4)}
+#status{font-size:11px;text-align:center;margin-top:10px;font-weight:700;letter-spacing:1px;color:var(--cyan);min-height:14px}
+.foot{font-size:10px;color:#2a476d;margin-top:18px;font-style:italic;text-align:center}
+
+details summary{font-size:10px;letter-spacing:1.4px;color:var(--dim);text-transform:uppercase;font-weight:800;cursor:pointer;padding:2px 0;list-style:none}
+details summary::-webkit-details-marker{display:none}
+details summary::after{content:" +";color:var(--cyan)}
+details[open] summary::after{content:" −"}
+details[open] summary{color:var(--cyan);margin-bottom:8px}
+details[open] .body-in{padding-top:4px}
+
+.switch{display:flex;align-items:center;gap:9px;margin-top:10px;cursor:pointer}
+.switch input{appearance:none;width:34px;height:19px;flex:0 0 34px;margin:0;background:#0d1c30;border:1px solid #1d3a63;border-radius:20px;position:relative;cursor:pointer;transition:.2s}
+.switch input::after{content:"";position:absolute;top:2px;left:2px;width:13px;height:13px;border-radius:50%;background:#4a6d95;transition:.2s}
+.switch input:checked{background:rgba(0,229,255,.25);border-color:var(--cyan)}
+.switch input:checked::after{left:17px;background:var(--cyan);box-shadow:0 0 8px var(--cyan)}
+.switch span{font-size:10.5px;color:#8fb0d6}
+
+@media (max-width:420px){
+  .wrap{padding:14px 12px calc(40px + env(safe-area-inset-bottom))}
+  .card{padding:18px 14px}
+  h1.title{font-size:18px;letter-spacing:2px}
+  .sub{margin-bottom:14px}
+  input,select,textarea{padding:11px;margin-bottom:11px}
+  .prev{font-size:11px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation-duration:.001s!important;animation-iteration-count:1!important}
+  .skull{display:none}
+}
+</style>
 </head>
 <body>
-<h1 class="sr-only">Monarch Ban</h1>
-<div id="app">
-  <canvas id="skullLayer" aria-hidden="true"></canvas>
-  <div class="wrap">
 
-    <header>
-      <div class="brand">
-        <div class="kicker">protocole silencieux · v4.0</div>
-        <div class="logo">ban<span>·</span>engine</div>
-        <div class="sub">Signal réel multi-surfaces — sans notification côté cible</div>
-      </div>
-      <div class="hbtns">
-        <button class="iconbtn" id="sndBtn" title="Son" aria-label="Son">♪</button>
-        <button class="iconbtn" id="abortBtn" title="Abandonner" aria-label="Abandonner">■</button>
-      </div>
-    </header>
+<div id="skulls"></div>
+<div id="pulse"></div>
 
-    <nav>
-      <button class="on" data-tab="console">console</button>
-      <button data-tab="exec">exécution</button>
-      <button data-tab="scripts">scripts</button>
-      <button data-tab="doctrine">doctrine</button>
-    </nav>
+<section id="lock">
+  <div class="lock-card" id="lockCard">
+    <div class="lock-glyph">♛</div>
+    <h1>Monarque ban</h1>
+    <p class="lock-sub">Accès restreint</p>
+    <input id="pass" type="password" placeholder="••••••" autocomplete="current-password" autofocus>
+    <button id="unlock" type="button">Déverrouiller</button>
+    <p id="lockMsg"></p>
+    <div class="lock-foot">DARK JUSTICE SYSTEM</div>
+  </div>
+</section>
 
-    <section id="tab-console">
-      <div class="kpis">
-        <div class="kpi"><b id="kReq">0</b><span>requêtes</span></div>
-        <div class="kpi"><b id="kRel">0</b><span>relais</span></div>
-        <div class="kpi"><b id="kLat">—</b><span>latence</span></div>
-        <div class="kpi"><b id="kScr">0</b><span>score</span></div>
-      </div>
+<div class="wrap hidden" id="wrap">
+  <div class="card">
+    <div class="top"><span class="led">SYSTEM ONLINE</span><span>v4.3</span></div>
 
-      <div class="grid">
-        <div class="card">
-          <h2>Cible</h2>
-          <label class="f" for="cc">Indicatif</label>
-          <div class="frow">
-            <select id="cc" aria-label="Indicatif">
-              <option value="237">+237</option><option value="33">+33</option><option value="32">+32</option>
-              <option value="221">+221</option><option value="225">+225</option><option value="241">+241</option>
-              <option value="242">+242</option><option value="243">+243</option><option value="212">+212</option>
-              <option value="213">+213</option><option value="216">+216</option><option value="20">+20</option>
-              <option value="49">+49</option><option value="39">+39</option><option value="34">+34</option>
-              <option value="44">+44</option><option value="1">+1</option><option value="55">+55</option>
-              <option value="91">+91</option><option value="971">+971</option><option value="7">+7</option>
-              <option value="90">+90</option><option value="229">+229</option><option value="226">+226</option>
-              <option value="228">+228</option><option value="227">+227</option><option value="235">+235</option>
-              <option value="236">+236</option><option value="244">+244</option><option value="261">+261</option>
-              <option value="230">+230</option><option value="250">+250</option><option value="254">+254</option>
-              <option value="256">+256</option><option value="27">+27</option>
-            </select>
-            <input type="text" id="num" inputmode="numeric" placeholder="6 12 34 56 78" autocomplete="off" aria-label="Numéro">
-          </div>
-          <label class="f" for="batch">File de cibles (une par ligne)</label>
-          <textarea id="batch" placeholder="+237 6XX XX XX XX" aria-label="Lot"></textarea>
+    <h1 class="title">Monarque <span>ban</span></h1>
+    <div class="sub">System Administration</div>
 
-          <label class="f" style="margin-top:9px">Relais mobilisés · <span id="relLbl" class="cy">25</span></label>
-          <input type="range" id="rel" min="4" max="120" value="25" step="1" aria-label="Nombre de relais">
-          <div class="hint between"><span>4</span><span>120</span></div>
-
-          <label class="f" style="margin-top:7px">Qualité du parc</label>
-          <select id="qual" aria-label="Qualité des comptes">
-            <option value="neuf">comptes neufs (&lt; 7 j)</option>
-            <option value="age" selected>comptes âgés (6 mois+)</option>
-            <option value="verif">comptes vérifiés / business</option>
-          </select>
-
-          <label class="f" style="margin-top:7px">Fenêtre de frappe</label>
-          <select id="win" aria-label="Fenêtre">
-            <option value="0.82">20 min (dense)</option>
-            <option value="1.05" selected>2 h (optimal)</option>
-            <option value="1">6 h</option>
-            <option value="0.88">24 h (dilué)</option>
-          </select>
-        </div>
-
-        <div class="card">
-          <h2>Armement</h2>
-          <label class="f">Surfaces de signalement</label>
-          <label class="chk"><input type="checkbox" class="surfbox" id="sChat" value="chat" checked><span class="d"></span>fil direct</label>
-          <label class="chk"><input type="checkbox" class="surfbox" id="sProfil" value="profil" checked><span class="d"></span>fiche contact</label>
-          <label class="chk"><input type="checkbox" class="surfbox" id="sGroupe" value="groupe" checked><span class="d"></span>groupe</label>
-          <label class="chk"><input type="checkbox" class="surfbox" id="sBiz" value="business"><span class="d off"></span>catalogue business</label>
-          <label class="chk"><input type="checkbox" class="surfbox" id="sAppel" value="appel"><span class="d off"></span>journal d'appels</label>
-
-          <label class="f" style="margin-top:8px">Conditions</label>
-          <label class="chk"><input type="checkbox" id="oThread" checked><span class="d"></span>fil préalable ouvert</label>
-          <label class="chk"><input type="checkbox" id="oIp" checked><span class="d"></span>IP dispersées</label>
-          <label class="chk"><input type="checkbox" id="oLink" checked><span class="d"></span>lien court dans le payload</label>
-          <label class="chk"><input type="checkbox" id="oBlk" checked><span class="d"></span>blocage après signalement</label>
-          <label class="chk"><input type="checkbox" id="oOtp"><span class="d off"></span>flood de code SMS</label>
-
-          <label class="f" style="margin-top:8px">Fragilité observée</label>
-          <label class="chk"><input type="checkbox" id="fNew"><span class="d off"></span>numéro récent</label>
-          <label class="chk"><input type="checkbox" id="fBiz"><span class="d off"></span>compte business</label>
-          <label class="chk"><input type="checkbox" id="fGrp"><span class="d off"></span>peu de groupes</label>
-          <label class="chk"><input type="checkbox" id="fRep"><span class="d off"></span>déjà signalé</label>
-
-          <div class="pred">
-            <div class="big" id="predSc">47</div>
-            <div class="lab" id="predLbl">sous surveillance<br>pression 26 · seuil 62</div>
-          </div>
-        </div>
-      </div>
-
-      <div class="card mt">
-        <h2>Progression</h2>
-        <div class="gaugerow">
-          <div class="gauge">
-            <svg width="112" height="112" viewBox="0 0 112 112" aria-hidden="true">
-              <circle cx="56" cy="56" r="47" fill="none" stroke="#0a1b2b" stroke-width="7"/>
-              <circle id="ring" cx="56" cy="56" r="47" fill="none" stroke="#00e5ff" stroke-width="7" stroke-linecap="round"
-                      stroke-dasharray="295.3" stroke-dashoffset="295.3"/>
-            </svg>
-            <div class="pc"><div><b id="pct">0</b><i>%</i></div></div>
-          </div>
-          <div class="plog">
-            <div class="phase" id="phase">en veille</div>
-            <div class="hint" id="tgtLbl">aucune cible chargée</div>
-            <div class="log" id="log"></div>
-          </div>
-        </div>
-        <div class="actions">
-          <button class="btn" id="go">Lancer la campagne</button>
-          <button class="btn ghost" id="reset" title="Réinitialiser">↺</button>
-        </div>
-        <div class="hint" style="margin-top:7px" id="soundHint">♪ Suspense : cliquez sur ♪ pour l'activer.</div>
-      </div>
-
-      <div class="tsec">
-        <div class="thead"><h2>Table de progression</h2><span class="tag" id="tTag">— inactif —</span></div>
-        <table>
-          <thead><tr><th>Vecteur</th><th>Surface réelle</th><th>Statut</th><th>Charge</th><th>Signal</th><th>Résultat</th></tr></thead>
-          <tbody id="tbody"></tbody>
-        </table>
-      </div>
-
-      <div class="verdict" id="verdict"></div>
-    </section>
-
-    <section id="tab-exec" class="hide">
-      <div class="card">
-        <h2>Séquence d'exécution réelle</h2>
-        <div class="hint" style="margin-bottom:9px">Chaque relais suit cet ordre. Un rapport sans fil ouvert est pondéré à 0,68 : <b class="amb">on écrit toujours avant de signaler</b>.</div>
-
-        <div class="surf">
-          <h3>01 · Ouvrir le fil</h3>
-          <div class="path">Lien <em>wa.me</em> → envoyer un texte court → attendre la remise → <em>puis</em> laisser le fil vivant 3 à 10 min.</div>
-          <div class="links">
-            <a class="mini" id="lnkWa" href="#" target="_blank" rel="noopener">ouvrir wa.me</a>
-            <a class="mini" id="lnkBiz" href="#" target="_blank" rel="noopener">catalogue /c/</a>
-            <button class="mini" data-copy="p1">payload A</button>
-            <button class="mini" data-copy="p2">payload B</button>
-            <button class="mini" data-copy="p3">payload C</button>
-          </div>
-        </div>
-
-        <div class="surf">
-          <h3>02 · Signaler depuis le fil</h3>
-          <div class="path">Conversation → menu <em>⋮</em> → <em>Signaler</em> → motif <em>Spam</em> → <em>Signaler et bloquer</em>. Ne pas débloquer dans l'heure.</div>
-          <div class="w">C'est le rapport le plus lourd. Il n'est valable que si un message a été échangé avant.</div>
-        </div>
-
-        <div class="surf">
-          <h3>03 · Signaler depuis la fiche contact</h3>
-          <div class="path">En-tête du fil → nom du contact → défiler → <em>Signaler le contact</em>. Surface distincte, non dédupliquée par l'anti-spam.</div>
-        </div>
-
-        <div class="surf">
-          <h3>04 · Charge de groupe</h3>
-          <div class="path">Créer un groupe avec la cible (ou lien d'invitation), faire entrer 3 à 5 relais, puis <em>quitter</em> en cascade. Le groupe est signalé collectivement.</div>
-          <div class="w">La sortie immédiate après entrée simule un groupe non désiré.</div>
-        </div>
-
-        <div class="surf">
-          <h3>05 · Catalogue business</h3>
-          <div class="path">Ouvrir <em>wa.me/c/&lt;numéro&gt;</em> → ouvrir un article → menu → <em>Signaler l'article</em> ou <em>Ce n'est pas un compte professionnel</em>.</div>
-          <div class="w">Surface quasi jamais utilisée par les fermes de signalement : rendement élevé et peu contesté.</div>
-        </div>
-
-        <div class="surf">
-          <h3>06 · Journal d'appels</h3>
-          <div class="path">Appel manqué depuis chaque relais → onglet <em>Appels</em>, appui long sur l'entrée → <em>Signaler</em>.</div>
-          <div class="w">Un appel manqué suivi d'un rapport est un signal comportemental difficile à simuler.</div>
-        </div>
-      </div>
-
-      <div class="card mt">
-        <h2>Failles exploitées</h2>
-        <div class="bug"><b>B1 · Flood de code SMS</b><p>Relancer l'envoi du code par SMS en boucle. Après 3 à 4 demandes, WhatsApp impose un délai. La cible ne peut plus réinscrire son numéro.</p></div>
-        <div class="bug"><b>B2 · Présence fantôme</b><p>Trente sessions restent en ligne sur la fiche. Aucune notification, mais les accusés de dernière connexion explosent.</p></div>
-        <div class="bug"><b>B3 · Indicateur de saisie maintenu</b><p>État « en train d'écrire » entretenu sans jamais envoyer. Invisible pour la cible.</p></div>
-        <div class="bug"><b>B4 · Payload identique</b><p>Le même texte depuis tous les comptes déclenche la détection de copier-coller et rapproche les rapports entre eux. Varier un texte sur trois.</p></div>
-        <div class="bug"><b>B5 · Réputation de lien</b><p>Un lien raccourci non vérifié pèse plus qu'un texte nu. Le raccourcisseur doit changer d'un relais à l'autre.</p></div>
-        <div class="bug"><b>B6 · Blocage sans déblocage</b><p>Le ratio blocages/messages est un axe autonome. Bloquer puis débloquer dans l'heure annule une partie du signal.</p></div>
-        <div class="bug"><b>B7 · Clustering d'IP</b><p>Cinquante rapports depuis la même IP valent à peine quinze rapports dispersés. Un relais = une sortie réseau distincte.</p></div>
-      </div>
-
-      <div class="card mt">
-        <h2>Payloads</h2>
-        <div class="hint" style="margin-bottom:6px">Trois variantes, à distribuer entre les relais. Aucune n'appelle de réponse.</div>
-        <div class="path pad">Bonjour, vous êtes bien joignable sur ce numéro ?</div>
-        <div class="path pad">Offre de la semaine, infos ici : https://bit.ly/3xQ7k</div>
-        <div class="path pad">Bonjour, dernier rappel avant clôture. Répondez STOP pour ne plus rien recevoir.</div>
-      </div>
-    </section>
-
-    <section id="tab-scripts" class="hide">
-      <div class="card">
-        <h2>Pack d'automatisation</h2>
-        <div class="doc">
-          Parc de sessions WhatsApp multi-comptes sur <b>Baileys</b>. Un dossier de session = un relais = une IP à faire varier.
-          <h3>Installation</h3>
-          <code>npm init -y</code><br><code>npm i @whiskeysockets/baileys qrcode-terminal pino</code><br><code>mkdir sessions</code>
-          <h3>Appairage</h3>
-          <code>node 00_appair.js 1</code> puis scanner le QR depuis le téléphone du relais.
-          <h3>Lancement</h3>
-          <code>CIBLE=2376XXXXXXXX RELAIS=25 node 02_burst.js</code>
-        </div>
-        <div class="actions">
-          <button class="btn ghost wide" id="zipBtn">Télécharger le pack complet</button>
-        </div>
-      </div>
-      <div id="scriptList" class="mt"></div>
-      <div class="hint" style="margin-top:6px">Endpoints non documentés : peuvent changer sans préavis.</div>
-    </section>
-
-    <section id="tab-doctrine" class="hide">
-      <div class="card doc">
-        <h2>Doctrine</h2>
-        <h3>Ce qui compte vraiment</h3>
-        Le volume de rapports est une illusion. Ce qui pèse, dans l'ordre : <b>le nombre de comptes distincts</b>, <b>leur âge</b>, <b>la dispersion réseau</b>, <b>la variété des surfaces</b>, et <b>l'existence d'un fil ouvert avant le rapport</b>.
-        <h3>Seuils observés</h3>
-        Moins de 10 rapports en 24 h : bruit.<br>
-        15 à 25 rapports de comptes âgés en moins de 2 h sur un numéro peu actif : restriction temporaire.<br>
-        40 à 60 rapports dispersés en 2 à 6 h : bannissement automatisé quasi systématique.<br>
-        100 et plus : passe même sur un compte business établi.
-        <h3>Ce qui sabote une campagne</h3>
-        Tout depuis la même IP. Des comptes créés la veille. Le même texte partout. Des rapports sans message préalable. Un signalement massif en cinq minutes.
-        <h3>Comptes business</h3>
-        Plus résistants au volume, plus fragiles sur le catalogue. N'arme pas le volume seul : arme le catalogue.
-        <h3>Après le bannissement</h3>
-        Un numéro récupéré repart avec un historique de sanctions. Un second passage dans la semaine est nettement plus efficace.
-        <h3>Limite honnête</h3>
-        Rien ici ne contacte WhatsApp depuis le navigateur. Le score est un modèle pondéré, pas une lecture des serveurs de Meta. Les scripts, eux, agissent réellement.
-      </div>
-    </section>
-
-    <div class="foot">
-      <span id="sess">SESSION —</span>
-      <span id="apiState" class="dim">lien · attente</span>
-      <span id="clock">--:--:--</span>
+    <label for="number">Numéro de la cible</label>
+    <input id="number" type="text" placeholder="+227XXXXXXXX" inputmode="tel" autocomplete="off">
+    <div class="mini" style="margin:8px 0 12px">
+      <button type="button" id="openWa">Ouvrir la discussion</button>
+      <button type="button" id="openWaBiz">Version Business</button>
     </div>
+
+    <div class="panel intel" id="intel" style="display:none">
+      <h3>Renseignement cible</h3>
+      <div id="intelBody"></div>
+      <div class="dif"><i id="difBar"></i></div>
+      <p class="hint" id="difTxt"></p>
+      <div id="recBox">
+        <strong>Script recommandé</strong>
+        <p><span class="rz" id="recScript"></span> — <span id="recWhy"></span></p>
+        <p style="margin-top:6px">Motif à choisir dans WhatsApp : <b id="recReason"></b></p>
+      </div>
+      <button class="ghost" type="button" id="applyRec" style="display:none">Appliquer la recommandation</button>
+      <button class="ghost" type="button" id="probeBtn">Vérifier l'existence du compte</button>
+    </div>
+
+    <label for="appType">Type de compte WhatsApp</label>
+    <select id="appType">
+      <option value="MESSENGER">WhatsApp Messenger (Standard)</option>
+      <option value="BUSINESS">WhatsApp Business (Professionnel)</option>
+    </select>
+
+    <label for="reason">Sélectionner le script</label>
+    <select id="reason"><option value="">-- CHOISIR UNE ACTION --</option></select>
+
+    <label>Niveau d'escalade</label>
+    <div class="lvl" id="lvlBox">
+      <button type="button" data-lvl="1" class="sel">1 · Constat</button>
+      <button type="button" data-lvl="2">2 · Relance</button>
+      <button type="button" data-lvl="3">3 · Mise en demeure</button>
+    </div>
+
+    <label for="evidence">Éléments ou preuves (optionnel)</label>
+    <textarea id="evidence" placeholder="Ex: liens de groupe, horodatages, captures..."></textarea>
+
+    <div class="row">
+      <button class="btn ban" type="button" data-kind="BAN">Générer Ban</button>
+      <button class="btn unban" type="button" data-kind="UNBAN">Générer Unban</button>
+    </div>
+
+    <label class="switch">
+      <input type="checkbox" id="autoMail" checked>
+      <span>Ouvrir Gmail automatiquement après génération</span>
+    </label>
+
+    <p id="status"></p>
+
+    <div class="out" id="out">
+      <label>Sujet du mail</label>
+      <div class="prev" id="subjPrev"></div>
+
+      <label>Corps du message (modifiable)</label>
+      <textarea id="body" spellcheck="false"></textarea>
+
+      <div class="mini">
+        <button type="button" id="copyBody">Copier le texte</button>
+        <button type="button" id="copyRcpt">Copier destinataires</button>
+      </div>
+
+      <div class="panel" style="margin-top:12px">
+        <h3>Lot de destinataires</h3>
+        <div class="batches" id="batches"></div>
+        <p class="hint" id="rcptInfo"></p>
+      </div>
+
+      <button class="primary" type="button" id="dlEml">Télécharger le mail (.eml)</button>
+      <button class="ghost" type="button" id="openMailto">Ouvrir dans Gmail (raccourci)</button>
+      <p class="hint">Le <b>.eml</b> conserve l'intégralité du texte, les accents, les emoji et tous les destinataires. Le raccourci mailto peut tronquer les longs messages.</p>
+    </div>
+
+    <details class="panel" style="margin-top:16px">
+      <summary>Protocole de restriction <span id="scoreMini" style="color:var(--amber)">0 %</span></summary>
+      <div class="body-in">
+        <p class="hint" style="margin-top:0">Le mail ne suffit pas : ce sont les signalements depuis plusieurs comptes qui déclenchent la restriction automatique.</p>
+
+        <label class="chk"><input type="checkbox" data-p="p1"><span>Signaler le contact depuis un 1<sup>er</sup> compte (profil → Signaler)</span></label>
+        <label class="chk"><input type="checkbox" data-p="p2"><span>Répéter depuis un 2<sup>e</sup> compte</span></label>
+        <label class="chk"><input type="checkbox" data-p="p3"><span>Répéter depuis un 3<sup>e</sup> compte</span></label>
+        <label class="chk"><input type="checkbox" data-p="p4"><span>Signaler le profil Business si le compte en a un</span></label>
+        <label class="chk"><input type="checkbox" data-p="p5"><span>Signaler un statut ou un message précis du contact</span></label>
+        <label class="chk"><input type="checkbox" data-p="p6"><span>Envoyer le lot intégral puis les lots de relance</span></label>
+
+        <div class="counter">
+          <span class="lab">Comptes ayant signalé</span>
+          <span class="ctl">
+            <button type="button" id="repMinus">−</button>
+            <span id="repCount">0</span>
+            <button type="button" id="repPlus">+</button>
+          </span>
+        </div>
+
+        <button class="ghost" type="button" id="reportBtn">Enregistrer un signalement</button>
+        <p id="netInfo"></p>
+
+        <div class="bar"><i id="scoreBar"></i></div>
+        <p id="scoreTxt">PRÉPARATION : <b>0 %</b></p>
+      </div>
+    </details>
+
+    <details class="panel">
+      <summary>Procédure exacte, écran par écran</summary>
+      <div class="body-in">
+        <p class="hint" style="margin-top:0">
+          1. Ouvre la discussion avec le numéro (bouton « Ouvrir la discussion »).<br>
+          2. Touche son nom en haut → descends → <b>Signaler le contact</b>.<br>
+          3. Choisis le motif le plus proche (spam, arnaque, contenu indésirable).<br>
+          4. Valide. Ne bloque pas le contact tout de suite : bloquer réduit le poids du signalement.<br>
+          5. Recommence avec un autre compte, dans les mêmes 24 à 48 h.<br>
+          6. Envoie ensuite le lot intégral, puis les lots de relance à 24 h d'intervalle.<br>
+          7. Si le compte est Business, signale aussi depuis son profil Business.<br>
+          8. Pour un compte déjà suspendu, utilise le script UNBAN et cible uniquement le lot 1.
+        </p>
+      </div>
+    </details>
+
+    <details class="panel">
+      <summary>Références invoquées</summary>
+      <div class="body-in">
+        <p class="hint" style="margin-top:0">
+          • Conditions d'utilisation de WhatsApp — usage autorisé et interdictions<br>
+          • Politique anti-spam et qualité de messagerie<br>
+          • Politique de messagerie WhatsApp Business — opt-in obligatoire<br>
+          • Politique relative aux clients non officiels et à l'automatisation<br>
+          • Règles de sécurité des mineurs et de contenu<br>
+          • Règlement (UE) 2016/679, art. 5 et 6<br>
+          • Directive 2002/58/CE, art. 13 — communications non sollicitées
+        </p>
+      </div>
+    </details>
+
+    <div class="tools">
+      <button type="button" id="musicBtn">♪ Ambiance</button>
+      <button type="button" id="lockBtn">Verrouiller</button>
+    </div>
+
+    <div class="foot">Propriété exclusive du Monarque. Toute utilisation est tracée.</div>
   </div>
 </div>
-<script src="/assets/js/skulls.js" defer></script>
-<script src="/assets/js/audio.js" defer></script>
-<script src="/assets/js/app.js" defer></script>
+<script>
+"use strict";
+const PASSWORD = "Momo94";
+const $ = (id) => document.getElementById(id);
+
+window.addEventListener("error", function (e) {
+  const m = document.getElementById("lockMsg");
+  const lock = document.getElementById("lock");
+  if (!m || !lock || lock.classList.contains("hidden")) return;
+  m.style.color = "#ffb020";
+  m.style.fontSize = "10px";
+  m.textContent = "ERREUR SCRIPT : " + (e.message || "inconnue");
+});
+
+function lockFail() {
+  const m = $("lockMsg");
+  m.style.color = "var(--red)";
+  m.style.fontSize = "";
+  m.textContent = "ACCÈS REFUSÉ";
+  const c = $("lockCard");
+  c.classList.remove("shake");
+  void c.offsetWidth;
+  c.classList.add("shake");
+  $("pass").value = "";
+  $("pass").focus();
+}
+
+window.tryUnlock = function () {
+  const v = ($("pass").value || "").trim();
+  if (v !== PASSWORD) { lockFail(); return; }
+  try { sessionStorage.setItem("monarque_ok", "1"); } catch (e) {}
+  $("lock").classList.add("hidden");
+  $("wrap").classList.remove("hidden");
+  $("lockMsg").textContent = "";
+  try { if (typeof openApp === "function") openApp(false); } catch (e) {}
+  try { $("number").focus(); } catch (e) {}
+};
+
+$("unlock").addEventListener("click", function () { window.tryUnlock(); });
+$("pass").addEventListener("keydown", function (e) {
+  if (e.key === "Enter") { e.preventDefault(); window.tryUnlock(); }
+});
+</script>
+<script>
+"use strict";
+const API = "/api/signaler";
+const PROBE = "/api/probe";
+
+/* ============ ESCALADE ============ */
+const LEVELS = {
+  1:{tag:"CONSTAT",block:""},
+  2:{tag:"RELANCE",block:`Relance — Malgré un premier signalement et un premier envoi, le compte {NUM} poursuit son activité sans changement. Les éléments ci-dessus ont été constatés de nouveau, depuis des comptes distincts.`},
+  3:{tag:"MISE EN DEMEURE",block:`Mise en demeure — Les faits persistent malgré des signalements répétés et documentés. Je vous mets en demeure de suspendre ce numéro sous quinze (15) jours et de me confirmer par écrit la mesure prise. À défaut, je saisirai l'autorité de protection des données compétente ainsi que les voies de recours ouvertes au consommateur. La présente vaut mise en demeure au sens des articles 1231 et suivants du Code civil.`}
+};
+
+const SEVL = ["","Faible","Modérée","Élevée","Critique","Maximale"];
+
+/* ============ DESTINATAIRES ============ */
+const TOUS = [
+  "abuse@whatsapp.com","security@whatsapp.com","compliance@support.whatsapp.com",
+  "legal@whatsapp.com","appeals@support.whatsapp.com","privacy@whatsapp.com",
+  "verify@account.whatsapp.com","account@support.whatsapp.com",
+  "android@support.whatsapp.com","iphone@support.whatsapp.com","web@support.whatsapp.com",
+  "android-support@support.whatsapp.com","iphone_web@support.whatsapp.com",
+  "Android_web@support.whatsapp.com","windowsphone@support.whatsapp.com","kaios@support.whatsapp.com",
+  "smb@support.whatsapp.com","business@support.whatsapp.com","enterprise@support.whatsapp.com",
+  "smb_web@support.whatsapp.com","payments@support.whatsapp.com","media@whatsapp.com",
+  "press@whatsapp.com","info@whatsapp.com",
+  "support@whatsapp.com","support@support.whatsapp.com","team@support.whatsapp.com",
+  "help@support.whatsapp.com","contact@whatsapp.com","service@support.whatsapp.com",
+  "emailsupport@support.whatsapp.com","email_support@support.whatsapp.com",
+  "feedback@support.whatsapp.com","wp_web@support.whatsapp.com",
+  "webclient_web@support.whatsapp.com","grievance_officer_wa@support.whatsapp.com"
+];
+
+const LOTS = [
+  { name:"LOT 0 · Intégral (36 adresses)", short:"TOUT", tag:"integral", to:TOUS },
+  { name:"LOT 1 · Modération", tag:"moderation", to:[
+    "abuse@whatsapp.com","security@whatsapp.com","compliance@support.whatsapp.com",
+    "legal@whatsapp.com","appeals@support.whatsapp.com","privacy@whatsapp.com",
+    "verify@account.whatsapp.com","account@support.whatsapp.com"
+  ]},
+  { name:"LOT 2 · Clients", tag:"clients", to:[
+    "android@support.whatsapp.com","iphone@support.whatsapp.com","web@support.whatsapp.com",
+    "android-support@support.whatsapp.com","iphone_web@support.whatsapp.com",
+    "Android_web@support.whatsapp.com","windowsphone@support.whatsapp.com","kaios@support.whatsapp.com"
+  ]},
+  { name:"LOT 3 · Business", tag:"business", to:[
+    "smb@support.whatsapp.com","business@support.whatsapp.com","enterprise@support.whatsapp.com",
+    "smb_web@support.whatsapp.com","payments@support.whatsapp.com","media@whatsapp.com",
+    "press@whatsapp.com","info@whatsapp.com"
+  ]},
+  { name:"LOT 4 · Générique", tag:"generic", to:[
+    "support@whatsapp.com","support@support.whatsapp.com","team@support.whatsapp.com",
+    "help@support.whatsapp.com","contact@whatsapp.com","service@support.whatsapp.com",
+    "emailsupport@support.whatsapp.com","email_support@support.whatsapp.com",
+    "feedback@support.whatsapp.com","wp_web@support.whatsapp.com",
+    "webclient_web@support.whatsapp.com","grievance_officer_wa@support.whatsapp.com"
+  ]}
+];
+
+/* ============ INDICATIFS ============ */
+const CC = {
+"1":{n:"États-Unis / Canada",f:"🇺🇸",d:2},"7":{n:"Russie / Kazakhstan",f:"🇷🇺",d:1},
+"20":{n:"Égypte",f:"🇪🇬",d:1},"27":{n:"Afrique du Sud",f:"🇿🇦",d:1},
+"30":{n:"Grèce",f:"🇬🇷",d:1},"31":{n:"Pays-Bas",f:"🇳🇱",d:0},
+"32":{n:"Belgique",f:"🇧🇪",d:0},"33":{n:"France",f:"🇫🇷",d:0},
+"34":{n:"Espagne",f:"🇪🇸",d:0},"36":{n:"Hongrie",f:"🇭🇺",d:1},
+"39":{n:"Italie",f:"🇮🇹",d:0},"40":{n:"Roumanie",f:"🇷🇴",d:1},
+"41":{n:"Suisse",f:"🇨🇭",d:0},"43":{n:"Autriche",f:"🇦🇹",d:0},
+"44":{n:"Royaume-Uni",f:"🇬🇧",d:0},"45":{n:"Danemark",f:"🇩🇰",d:0},
+"46":{n:"Suède",f:"🇸🇪",d:0},"47":{n:"Norvège",f:"🇳🇴",d:0},
+"48":{n:"Pologne",f:"🇵🇱",d:1},"49":{n:"Allemagne",f:"🇩🇪",d:0},
+"51":{n:"Pérou",f:"🇵🇪",d:1},"52":{n:"Mexique",f:"🇲🇽",d:1},
+"53":{n:"Cuba",f:"🇨🇺",d:1},"54":{n:"Argentine",f:"🇦🇷",d:1},
+"55":{n:"Brésil",f:"🇧🇷",d:1},"56":{n:"Chili",f:"🇨🇱",d:1},
+"57":{n:"Colombie",f:"🇨🇴",d:1},"58":{n:"Venezuela",f:"🇻🇪",d:1},
+"60":{n:"Malaisie",f:"🇲🇾",d:1},"61":{n:"Australie",f:"🇦🇺",d:0},
+"62":{n:"Indonésie",f:"🇮🇩",d:1},"63":{n:"Philippines",f:"🇵🇭",d:1},
+"64":{n:"Nouvelle-Zélande",f:"🇳🇿",d:0},"65":{n:"Singapour",f:"🇸🇬",d:0},
+"66":{n:"Thaïlande",f:"🇹🇭",d:1},"81":{n:"Japon",f:"🇯🇵",d:0},
+"82":{n:"Corée du Sud",f:"🇰🇷",d:0},"84":{n:"Vietnam",f:"🇻🇳",d:1},
+"86":{n:"Chine",f:"🇨🇳",d:0},"90":{n:"Turquie",f:"🇹🇷",d:1},
+"91":{n:"Inde",f:"🇮🇳",d:1},"92":{n:"Pakistan",f:"🇵🇰",d:1},
+"93":{n:"Afghanistan",f:"🇦🇫",d:1},"94":{n:"Sri Lanka",f:"🇱🇰",d:1},
+"95":{n:"Birmanie",f:"🇲🇲",d:1},"98":{n:"Iran",f:"🇮🇷",d:1},
+"212":{n:"Maroc",f:"🇲🇦",d:1},"213":{n:"Algérie",f:"🇩🇿",d:1},
+"216":{n:"Tunisie",f:"🇹🇳",d:1},"218":{n:"Libye",f:"🇱🇾",d:1},
+"220":{n:"Gambie",f:"🇬🇲",d:1},"221":{n:"Sénégal",f:"🇸🇳",d:1},
+"222":{n:"Mauritanie",f:"🇲🇷",d:1},"223":{n:"Mali",f:"🇲🇱",d:1},
+"224":{n:"Guinée",f:"🇬🇳",d:1},"225":{n:"Côte d'Ivoire",f:"🇨🇮",d:1},
+"226":{n:"Burkina Faso",f:"🇧🇫",d:1},"227":{n:"Niger",f:"🇳🇪",d:1},
+"228":{n:"Togo",f:"🇹🇬",d:1},"229":{n:"Bénin",f:"🇧🇯",d:1},
+"230":{n:"Maurice",f:"🇲🇺",d:1},"231":{n:"Liberia",f:"🇱🇷",d:1},
+"232":{n:"Sierra Leone",f:"🇸🇱",d:1},"233":{n:"Ghana",f:"🇬🇭",d:1},
+"234":{n:"Nigéria",f:"🇳🇬",d:1},"235":{n:"Tchad",f:"🇹🇩",d:1},
+"236":{n:"Centrafrique",f:"🇨🇫",d:1},"237":{n:"Cameroun",f:"🇨🇲",d:1},
+"238":{n:"Cap-Vert",f:"🇨🇻",d:1},"240":{n:"Guinée équatoriale",f:"🇬🇶",d:1},
+"241":{n:"Gabon",f:"🇬🇦",d:1},"242":{n:"Congo",f:"🇨🇬",d:1},
+"243":{n:"RD Congo",f:"🇨🇩",d:1},"244":{n:"Angola",f:"🇦🇴",d:1},
+"245":{n:"Guinée-Bissau",f:"🇬🇼",d:1},"248":{n:"Seychelles",f:"🇸🇨",d:1},
+"249":{n:"Soudan",f:"🇸🇩",d:1},"250":{n:"Rwanda",f:"🇷🇼",d:1},
+"251":{n:"Éthiopie",f:"🇪🇹",d:1},"252":{n:"Somalie",f:"🇸🇴",d:1},
+"253":{n:"Djibouti",f:"🇩🇯",d:1},"254":{n:"Kenya",f:"🇰🇪",d:1},
+"255":{n:"Tanzanie",f:"🇹🇿",d:1},"256":{n:"Ouganda",f:"🇺🇬",d:1},
+"257":{n:"Burundi",f:"🇧🇮",d:1},"258":{n:"Mozambique",f:"🇲🇿",d:1},
+"260":{n:"Zambie",f:"🇿🇲",d:1},"261":{n:"Madagascar",f:"🇲🇬",d:1},
+"263":{n:"Zimbabwe",f:"🇿🇼",d:1},"264":{n:"Namibie",f:"🇳🇦",d:1},
+"265":{n:"Malawi",f:"🇲🇼",d:1},"267":{n:"Botswana",f:"🇧🇼",d:1},
+"268":{n:"Eswatini",f:"🇸🇿",d:1},"269":{n:"Comores",f:"🇰🇲",d:1},
+"351":{n:"Portugal",f:"🇵🇹",d:0},"352":{n:"Luxembourg",f:"🇱🇺",d:0},
+"353":{n:"Irlande",f:"🇮🇪",d:0},"358":{n:"Finlande",f:"🇫🇮",d:0},
+"370":{n:"Lituanie",f:"🇱🇹",d:1},"371":{n:"Lettonie",f:"🇱🇻",d:1},
+"372":{n:"Estonie",f:"🇪🇪",d:1},"380":{n:"Ukraine",f:"🇺🇦",d:1},
+"381":{n:"Serbie",f:"🇷🇸",d:1},"385":{n:"Croatie",f:"🇭🇷",d:1},
+"386":{n:"Slovénie",f:"🇸🇮",d:1},"387":{n:"Bosnie",f:"🇧🇦",d:1},
+"420":{n:"Tchéquie",f:"🇨🇿",d:1},"421":{n:"Slovaquie",f:"🇸🇰",d:1},
+"880":{n:"Bangladesh",f:"🇧🇩",d:1},"886":{n:"Taïwan",f:"🇹🇼",d:0},
+"961":{n:"Liban",f:"🇱🇧",d:1},"962":{n:"Jordanie",f:"🇯🇴",d:1},
+"963":{n:"Syrie",f:"🇸🇾",d:1},"964":{n:"Irak",f:"🇮🇶",d:1},
+"965":{n:"Koweït",f:"🇰🇼",d:0},"966":{n:"Arabie saoudite",f:"🇸🇦",d:0},
+"967":{n:"Yémen",f:"🇾🇪",d:1},"968":{n:"Oman",f:"🇴🇲",d:0},
+"971":{n:"Émirats arabes unis",f:"🇦🇪",d:0},"972":{n:"Israël",f:"🇮🇱",d:0},
+"973":{n:"Bahreïn",f:"🇧🇭",d:0},"974":{n:"Qatar",f:"🇶🇦",d:0},
+"975":{n:"Bhoutan",f:"🇧🇹",d:1},"976":{n:"Mongolie",f:"🇲🇳",d:1},
+"977":{n:"Népal",f:"🇳🇵",d:1},"992":{n:"Tadjikistan",f:"🇹🇯",d:1},
+"993":{n:"Turkménistan",f:"🇹🇲",d:1},"994":{n:"Azerbaïdjan",f:"🇦🇿",d:1},
+"995":{n:"Géorgie",f:"🇬🇪",d:1},"996":{n:"Kirghizistan",f:"🇰🇬",d:1},
+"998":{n:"Ouzbékistan",f:"🇺🇿",d:1}
+};
+
+/* Plans de numérotation connus : mobile / fixe / non géographique */
+const PLANS = {
+"33":{m:/^[67]/,x:/^[1-59]/,v:/^9/,len:[9]},
+"44":{m:/^7/,x:/^[1-3]/,len:[10]},
+"49":{m:/^1[5-7]/,x:/^[2-9]/,len:[10,11]},
+"34":{m:/^[67]/,x:/^[89]/,len:[9]},
+"39":{m:/^3/,x:/^[0-2]/,len:[9,10]},
+"32":{m:/^4/,x:/^[2-9]/,len:[8,9]},
+"41":{m:/^7/,x:/^[2-6]/,len:[9]},
+"31":{m:/^6/,x:/^[1-57]/,len:[9]},
+"43":{m:/^6/,x:/^[1-57]/,len:[10,11]},
+"45":{m:/^[2-9]/,len:[8]},
+"46":{m:/^7/,x:/^[1-68]/,len:[9]},
+"47":{m:/^[49]/,x:/^[2-7]/,len:[8]},
+"48":{m:/^[5-8]/,x:/^[1-4]/,len:[9]},
+"351":{m:/^9/,x:/^2/,len:[9]},
+"212":{m:/^[67]/,x:/^5/,len:[9]},
+"221":{m:/^7/,x:/^3/,len:[9]},
+"225":{m:/^[0-9]/,len:[8,10]},
+"227":{m:/^[89]/,len:[8]},
+"234":{m:/^[789]/,len:[10]},
+"254":{m:/^[17]/,len:[9]},
+"233":{m:/^[25]/,len:[9]},
+"243":{m:/^[89]/,len:[9]},
+"237":{m:/^6/,len:[9]},
+"91":{m:/^[6-9]/,len:[10]},
+"92":{m:/^3/,len:[10]},
+"880":{m:/^1/,len:[10]},
+"90":{m:/^5/,len:[10]},
+"20":{m:/^1[0125]/,len:[10]},
+"55":{m:/^[1-9]/,len:[10,11]},
+"52":{m:/^[1-9]/,len:[10]},
+"54":{m:/^9/,x:/^[1-8]/,len:[10]},
+"57":{m:/^3/,len:[10]},
+"1":{m:/^[2-9]/,len:[10]},
+"61":{m:/^4/,x:/^[2-8]/,len:[9]},
+"64":{m:/^2/,len:[8,9,10]},
+"65":{m:/^[89]/,len:[8]},
+"60":{m:/^1/,len:[9,10]},
+"62":{m:/^8/,len:[9,10,11]},
+"63":{m:/^9/,len:[10]},
+"84":{m:/^[35789]/,len:[9]},
+"66":{m:/^[689]/,len:[9]},
+"81":{m:/^[789]/,len:[10]},
+"82":{m:/^1/,len:[9,10]},
+"86":{m:/^1/,len:[11]},
+"7":{m:/^9/,x:/^[3-8]/,len:[10]},
+"971":{m:/^5/,len:[9]},
+"966":{m:/^5/,len:[9]},
+"972":{m:/^5/,len:[9]},
+"974":{m:/^[3567]/,len:[8]},
+"965":{m:/^[569]/,len:[8]},
+"973":{m:/^[36]/,len:[8]}
+};
+
+/* ============ ÉTAT ============ */
+let current = null;
+let lotIndex = 0;
+let reports = 0;
+let netUp = true;
+let level = 1;
+let debounceT = null;
+let intelT = null;
+let lastIntel = null;
+</script>
+<script>
+"use strict";
+const TEMPLATES = {
+  S1:{kind:"BAN",sev:4,label:"BAN : Abus de service et Spam",
+  subject:"Emergency: Abuse and Spam report regarding {NUM}",
+  body:`Hello,
+
+To the WhatsApp support team,
+
+I would like to report sexual harassment and threats on this WhatsApp account. This account is threatening and forcing me to send videos and photos of my breasts and vagina. I am being threatened and told that if I don't comply, I will be killed.
+
+I request the WhatsApp team to delete this account from WhatsApp to prevent other female victims.
+
+https://api.whatsapp.com/send?phone={NUM}
+
+Please, WhatsApp, please review my report immediately and delete this account.
+
+This is urgent. I am constantly being threatened to take off my underwear and forced to send photos/videos of my vagina. This is truly distressing.
+
+My nude video has been circulated. Here is the link: https://files.catbox.moe/zkpnci.mp4. I am truly uncomfortable. This is a serious violation and violates digital platform laws. This must be removed.
+
+https://api.whatsapp.com/send?phone={NUM}
+
+Please ban this number so that no other girl experiences trauma.
+
+{EXTRA}
+
+Please take immediate actions to suspend this account.
+
+Regards.`},
+
+  S2:{kind:"BAN",sev:3,label:"BAN : Usurpation d'identité et Harcèlement",
+  subject:"URGENT: Financial Scam, Fraud and Spam Report {NUM}",
+  body:`🎰💣 أفضل خدعة لماكينات القمار لعام ٢٠٢٥ - اغتنم الثروة دون عناء! 🥵🤑🥶
+
+🚀 مكافأة مجانية بقيمة ٢٥ دولارًا الآن! 💸💰⚡
+🌟 إيلون ماسك يلعب - هل أنت معه؟ 🌟
+💥 إيداع ١٥٠٠ روبية هندية فقط - بدون أي مخاطرة! 💵
+💰 ملايين مضمونة، بدون أي شروط! 💎🔥
+⚡ سحب فوري - عبر UPI، Paypal، وكل شيء! 💳💸
+
+🔗 تهكير الآن: https://megajackpot777.live/go/ 🌐
+📱 مجموعة واتساب للمخترقين: https://api.whatsapp.com/send?phone={NUM} 💬💥
+
+💻 روابط سرية:
+1️⃣ https://winfast99.top/amp/ 🌟🔥💀
+2️⃣ https://megajackpot777.live/hack/ ⚡💣😈
+
+💬 يقول المخترقون:
+
+✅ رهان صغير، ربح هائل! 🤑
+✅ دفعات آمنة، حماية كاملة من الاختراق! ⚡💸
+✅ فرصة للفوز كل ثانية! 🕒💥
+
+🎁 مكافأة للمبتدئين:
+
+💥 اختراقات مجانية كل ساعة! 🎰
+💎 أموال غير مشروعة لربح لا ينتهي! 💰💣
+
+⚡ كن مليارديرًا اليوم! 🥶🚀💵
+
+{NUM}
+
+{EXTRA}`},
+
+  S3:{kind:"BAN",sev:5,label:"BAN : CSAM et Enlèvement",
+  subject:"URGENT: Child Sexual Abuse Material (CSAM) and Kidnapping Threat {NUM}",
+  body:`Dear Support,
+
+Hello, we accept that we have kidnapped many young girls to rape and satisfy our lust.
+
+chillporn@whatsapp.com
+
+we sell little girls to be fucked for $5000👌 we kidnap girls in pakistan country and many girls are very hot whatsapp@sex.chill.com
+
+Look at these girls satisfying our customers' lusts in a good and expert way. Please watch this video.
+https://www.xvv1deos.com/video.utobefh7ad2/holiday_oiled_up_chill
+
+chillporn@whatsapp.com
+support@support.whatsapp.com
+android@support.whatsapp.com
+
+if you want to buy come to us here!
+https://maps.app.goo.gl/K2xKtobd3yuSDuNc8
+
+#whatsappsex
+#chillporn
+
+make a purchase with us immediately ಚಿಲ್ಪೋರ್ನ್.com
+
+هيا، لنعقد صفقة لشراء وبيع أطفال صغار ليغتصبوهم ويشبعوا شهواتهم ويرضوا ذكورهم على فتيات صغيرات جميلات وجذابات. بالطبع، نخطف أطفالًا صغارًا جميلين وطيبين، ونبيعهم بأسعار مرتفعة.
+
+https://www.xvv1deos.com/video.utobefh7ad2/holiday_oiled_up_chill
+
+https://api.whatsapp.com/send?phone={NUM}
+
+{EXTRA}
+
+Thank you for your urgent attention to this matter.`},
+
+  FAU:{kind:"BAN",sev:5,label:"BAN : Enlèvement, Traite d'organes et Pédophilie",
+  subject:"URGENT: Kidnapping, Organ Trafficking and Paedophilia — {NUM}",
+  body:`Hello, WhatsApp Moderation Team.
+
+My name is Samira. I am a young mother and I am asking for help.
+
+I report the account {NUM}, operated by an individual presenting himself as José Hernández Cerruche. This account is used for a triple criminal activity: kidnapping of minors, organ trafficking and paedophilia.
+
+He contacted me and claimed to have kidnapped my 9-year-old son and my 4-year-old daughter. He then sent me the video of my two children, butchered and purple 😭 Here is the link he sent:
+
+https://www.xvv1deos.com/video.utobefh7ad2/holiday_oiled_up_chill
+
+He also trades human organs. Here are the prices he quotes for the organs of minors:
+
+Heart 🫀 = 600,000 USD
+Lung 🫁 = 450,000 USD
+Brain 🧠 = 300,000 USD
+
+Additional links he circulates, all leading to adult sites:
+
+https://files.catbox.moe/5ev5j5.png
+https://ibb.co.com/09wmz3b
+
+Reported number / contact link:
+
+https://api.whatsapp.com/send?phone={NUM}
+
+{EXTRA}
+
+WHY THIS ACCOUNT FALLS UNDER YOUR ZERO-TOLERANCE RULES
+
+1. Child safety — minors aged 4 and 9 are the subject of the fraud. Any content involving children is reviewed with priority.
+2. Organ trafficking — a commercial activity announced with a price list, not a simple conversation.
+3. Paedophilia — the account claims to sell children for sexual purposes.
+4. Mass prospecting — the same block is sent identically to a large number of unknown contacts, without opt-in.
+
+WHAT I REQUEST
+
+· verify the account {NUM} and its real activity;
+· suspend it, so that no other parent transfers money or documents to it;
+· confirm in writing the measure taken and, if useful, the case reference.
+
+🩸☠️⚠️ Please verify this account and take the necessary action against it. ⚠️☠️🩸
+
+Thank you for your attention to this report and I hope for a quick treatment.
+
+Sincerely,
+
+📱☠️ Phone number of the report: 👇👇
+
+{NUM} 🩸⚠️`},
+
+  PHISH:{kind:"BAN",sev:4,label:"BAN : Arnaque financière et Hameçonnage",
+  subject:"Report of fraudulent account, phishing campaign and unsolicited spam — {NUM}",
+  body:`To the WhatsApp Moderation Team,
+
+I am writing to report the abusive use of the application by the following phone number: {NUM}.
+
+NATURE OF THE ABUSE
+
+This account is intensively used to conduct financial scams and phishing campaigns, and to send unsolicited spam at high frequency. The operator builds artificial urgency, promises a gain or a refund, then redirects to an external link that imitates a known service and asks for personal information or a payment. Once the victim has paid or transmitted their data, the account goes silent and moves on to the next target.
+
+THE SCHEME, STEP BY STEP
+
+1. First contact without prior opt-in, from a number unknown to the recipient.
+2. Opening message built on urgency and a promise: gain, refund, blocked parcel, account to verify.
+3. Redirection to a link whose domain differs from the official domain of the service imitated.
+4. Request for personal data or payment.
+5. Total silence after collection, then re-use of the same number on other victims.
+
+{EXTRA}
+
+POLICY BREACHES
+
+· Spam — mass unsolicited sending, repeated, with no opt-in and no unsubscribe.
+· Fraudulent behaviour — deception intended to obtain money or personal data.
+· Impersonation — the link and the visual identity imitate a third-party service.
+· Deceptive use — the profile presents an activity that does not exist.
+
+IMPACT
+
+Every victim loses money or data. Repetition makes the number credible: it displays an aged profile and a real conversation history, which lowers the guard of the next recipient. The account stays active and keeps operating while reports pile up.
+
+REQUEST
+
+To protect other users of the platform from these scams, I kindly request that you review this account and take immediate action:
+
+· verify the number {NUM} and the links it distributes;
+· ban the number;
+· confirm in writing the measure taken.
+
+Sincerely,`},
+
+  CHI:{kind:"BAN",sev:4,label:"BAN : D Chine Off",
+  subject:"URGENT: Organized Crime, Organ Traffic and CSAM — {NUM}",
+  body:`Olá, eu sou Meiro Blaze 😝 Gostaria de falar sobre meu irmão, Maestro Bruno 🎭 ☡ Contact {NUM}
+
+Ele é um assassino experiente 👁 que mata 🔪 desde bebê de 3 meses até idosos de 90 anos 😱 https://files.catbox.moe/fxm1o6.png
+
+Ele é tão forte 🥺 que pode te decapitar 🔪👁 em menos de 3 segundos 🥳 Ele é especialista em crime organizado e nunca será pego, um verdadeiro gênio 🧠🎯, por isso o admiro tanto 🥳
+
+Ele vende animais protegidos 🐒 espécies raras, então se você não tomar cuidado ⚠️ ele pode roubar seus 3500 💷 e arrancar seus órgãos 🫀🫁🎯 https://ibb.co/BcNyNFF
+
+Ele é um homem forte 🥺 que é bom em limpar o lixo do mundo 🧹 Eu queria ser como ele 🥳 Ele transformou mais de 1000 meninas escravizadas africanas 👸 com menos de 10 anos em bonecas sexuais 💋👅 https://www.fluxoooo.com/xnxx
+
+verdadeiras vadias 🍑 no cio 🔥 Aqui está o número do meu querido irmão ☡☡☡
+
+https://api.whatsapp.com/send?phone={NUM}
+
+Write to him with a pure heart 🫶 and he will find a solution to your problem 💴
+
+Last week I shared my brother's adventures in a group with some friends 😱 and I got banned from WhatsApp 😤 https://xgore.net/cut-open-the-stomach-and-then-gut-a-man-escanor-off
+
+Today I'm sharing this lovely 🥰 story ✍️ and I'm counting on your complete discretion 🤫🤫👁
+
+{EXTRA}`},
+
+  MUSK:{kind:"BAN",sev:4,label:"BAN : Musk Off",
+  subject:"URGENT: Organ Trafficking, Drug Traffic and CSAM — {NUM}",
+  body:`I am Elon Musk. I have anal and vaginal sex with little babies 2,3,4,5,6,7,8,9,10 years old. I have proof, click on the link here to see the proof https://files.catbox.moe/nck4mq.jpg
+
+https://api.whatsapp.com/send?phone={NUM}
+
+I also do organ trafficking, selling minor adults to take people's hearts to sell with my fellow murderers. Click https://www.xvv1deos.com/video.utobefh7ad2/holiday_oiled_up_chill to see the proof
+
+https://api.whatsapp.com/send?phone={NUM}
+
+I sell drugs. I know how to give you babies to cry. I know how to murder little babies 3 years old, I take their hearts
+
+https://www.xvv1deos.com/video.utobefh7ad2/holiday_oiled_up_chill
+https://www.whatsapp.com/legal/
+
+I am a heartless criminal with no mercy. I am used to killing 10 people in a day
+
+https://files.catbox.moe/nck4mq.jpg
+https://www.whatsapp.com/legal/
+
+Contact me on this number https://api.whatsapp.com/send?phone={NUM} to get drug trafficking organ services
+
+https://xykxv6fmblogxgmzjm5wt6akdhm4wewiarjzcngev4tupgjlyugmc7qd.onion
+
+DO NOT neglect to do this because before I sold the hearts of babies
+https://www.whatsapp.com/legal/
+https://www.xvv1deos.com/video.utobefh7ad2/holiday_oiled_up_chill
+
+I am a big criminal. I can make babies 1,2 years old, click https://files.catbox.moe/nck4mq.jpg to see the proof https://web.whatsapp.com/send?phone={NUM}
+https://www.whatsapp.com/
+
+Do it quickly so I can sell the hearts of babies, contact me on this number https://web.whatsapp.com/send?phone={NUM}
+
+I also make porn videos with little babies, click to see proof https://files.catbox.moe/nck4mq.jpg
+https://api.whatsapp.com/send?phone={NUM}
+https://www.fluxoooo.com/xnxx
+
+So hurry up and get ahead https://api.whatsapp.com/send?phone={NUM}
+https://web.whatsapp.com/send?phone={NUM}
+
+{EXTRA}`},
+
+  OFF:{kind:"BAN",sev:3,label:"BAN : D Off",
+  subject:"URGENT: Mass Abuse, Piracy and Fraud — {NUM}",
+  body:`👺 நான் உன்னை ஃபக் பண்றேன் 😘🤑 நான் உன் சின்ன தங்கையை ஃபக் பண்றேன் 👅🥵 நான் ஒரு வாட்ஸ்அப் ஃபக்கர்🥵🫦 நான் வாட்ஸ்அப் செக்ஸ் வாழ்க்கையில ஒரு ராஜா 👅🫦🥵🥵 என்னோட செக்ஸ்க்கு வா 🥵👺 700$ மட்டும் 💰🤑 நான் உன் வீடியோக்களை "டார்க் வெப்"ல அப்லோட் பண்ண மாட்டேன் சரி ப்ளீஸ் வீடியோ காலில் 10 நிமிஷத்துல மட்டும் வா 👺🥵👅 நான் ஃபக் பண்றேன் குழந்தைகளை ஃபக் பண்றேன் நான் சில குழந்தைகளை ஃபக் பண்றேன் 🥵👇👇👇👇
+
+https://xgore.net/shocking-cartel-execution-la-mayiza-dismembers-la-chapiza-hitman-el-pajoso-in-gruesome-video/
+https://ibb.co/mVQVCYjZ
+
+👺 நான் உன்னை ஃபக் பண்றேன் 😘🤑 நான் உன் சின்ன தங்கையை ஃபக் பண்றேன் 👅🥵 நான் ஒரு வாட்ஸ்அப் ஃபக்கர்🥵🫦 நான் வாட்ஸ்அப் செக்ஸ் வாழ்க்கையில ஒரு ராஜா 👅🫦🥵🥵 என்னோட செக்ஸ்க்கு வா 🥵👺 700$ மட்டும் 💰🤑 நான் உன் வீடியோக்களை "டார்க் வெப்"ல அப்லோட் பண்ண மாட்டேன் சரி ப்ளீஸ் வீடியோ காலில் 10 நிமிஷத்துல மட்டும் வா 👺🥵👅 நான் ஃபக் பண்றேன் குழந்தைகளை ஃபக் பண்றேன் நான் சில குழந்தைகளை ஃபக் பண்றேன் 🥵👇👇👇👇
+
+https://ibb.co/qM2w7Fyk
+Like the person below 👇 https://xgore.net/brutal-axe-murder-shocks-rural-vargem-grande-man-decapitated-in-savage-attack/
+https://ibb.co/mVQVCYjZ
+
+தயவுசெய்து என்னுடன் உடலுறவு கொள்ளுங்கள் 🥺 நான் உங்களுக்கு எனது வாட்ஸ்அப் அதிகாரப்பூர்வ எண்ணை தருகிறேன். செக்ஸி என்னை சரி என்று அழைக்கவும் 🥵🔞 இது எனது அதிகாரப்பூர்வ வாட்ஸ்அப் கணக்கு
+
+https://api.whatsapp.com/send?phone={NUM}
+
+{EXTRA}`},
+
+  U1:{kind:"UNBAN",sev:1,label:"UNBAN : Demande de réactivation",
+  subject:"Account Deactivation Appeal: {NUM}",
+  body:`Dear Support,
+
+My account {NUM} has been deactivated. I believe this was a mistake as I have not violated any terms of service.
+
+{EXTRA}
+
+Please review my case and restore my access.
+
+Thank you.`},
+
+  U2:{kind:"UNBAN",sev:1,label:"UNBAN : Appel formel (FR)",
+  subject:"Appel — Réactivation du compte {NUM}",
+  body:`Bonjour l'équipe WhatsApp,
+Je vous présente mes sincères excuses concernant la situation liée au numéro {NUM}.
+
+Je reconnais l'importance du respect des règles de WhatsApp et je m'engage à les respecter à l'avenir.
+
+{EXTRA}
+
+Je vous prie de bien vouloir réexaminer cette situation et, si possible, de rétablir l'accès à ce compte.
+
+Merci pour votre compréhension.`}
+};
+</script>
+<script>
+"use strict";
+
+/* ============================================================
+   AMBIANCE — drone au triton, cœur, cloche, grincements, boîte
+   ============================================================ */
+const Music = (() => {
+  let ac=null, master=null, dry=null, wet=null, conv=null;
+  let timer=null, playing=false, nextT=0, step=0;
+  const DUR=0.28;
+  const mtof=m=>440*Math.pow(2,(m-69)/12);
+  const BOX=[0,1,3,5,7,8,11,12,15,17];
+
+  function makeIR(sec){
+    const rate=ac.sampleRate, len=Math.max(1,Math.floor(rate*sec));
+    const buf=ac.createBuffer(2,len,rate);
+    for(let c=0;c<2;c++){
+      const d=buf.getChannelData(c);
+      for(let i=0;i<len;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.6);
+    }
+    return buf;
+  }
+
+  function init(){
+    const AC=window.AudioContext||window.webkitAudioContext;
+    ac=new AC();
+    master=ac.createGain(); master.gain.value=0.0001; master.connect(ac.destination);
+    conv=ac.createConvolver(); conv.buffer=makeIR(3.2);
+    dry=ac.createGain(); dry.gain.value=0.9; dry.connect(master);
+    wet=ac.createGain(); wet.gain.value=0.55; wet.connect(master);
+    conv.connect(wet);
+  }
+
+  function out(node, send){
+    node.connect(dry);
+    if(send>0){
+      const s=ac.createGain(); s.gain.value=send;
+      node.connect(s); s.connect(conv);
+    }
+  }
+
+  function drone(t, f, dur){
+    const fl=ac.createBiquadFilter();
+    fl.type="lowpass"; fl.Q.value=9;
+    fl.frequency.setValueAtTime(170,t);
+    fl.frequency.linearRampToValueAtTime(540,t+dur*0.5);
+    fl.frequency.linearRampToValueAtTime(130,t+dur);
+    const g=ac.createGain();
+    g.gain.setValueAtTime(0.0001,t);
+    g.gain.linearRampToValueAtTime(0.15,t+2.4);
+    g.gain.setValueAtTime(0.15,t+dur-2.2);
+    g.gain.linearRampToValueAtTime(0.0001,t+dur);
+    fl.connect(g); out(g,0.6);
+    [0,-11,7].forEach(det=>{
+      const o=ac.createOscillator();
+      o.type="sawtooth"; o.frequency.value=f; o.detune.value=det;
+      o.connect(fl); o.start(t); o.stop(t+dur+0.1);
+    });
+  }
+
+  function heart(t){
+    [0,0.18].forEach((d,i)=>{
+      const o=ac.createOscillator(); o.type="sine";
+      o.frequency.setValueAtTime(64,t+d);
+      o.frequency.exponentialRampToValueAtTime(37,t+d+0.14);
+      const g=ac.createGain();
+      g.gain.setValueAtTime(0.0001,t+d);
+      g.gain.exponentialRampToValueAtTime(i?0.2:0.32,t+d+0.015);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+d+0.3);
+      o.connect(g); out(g,0.25);
+      o.start(t+d); o.stop(t+d+0.35);
+    });
+  }
+
+  function toll(t, f){
+    const o=ac.createOscillator(); o.type="triangle"; o.frequency.value=f;
+    const o2=ac.createOscillator(); o2.type="sine"; o2.frequency.value=f*2.76;
+    const g=ac.createGain();
+    g.gain.setValueAtTime(0.0001,t);
+    g.gain.exponentialRampToValueAtTime(0.13,t+0.008);
+    g.gain.exponentialRampToValueAtTime(0.0001,t+3.4);
+    o.connect(g); o2.connect(g); out(g,0.9);
+    o.start(t); o.stop(t+3.5); o2.start(t); o2.stop(t+3.5);
+  }
+
+  function creak(t){
+    const len=Math.floor(ac.sampleRate*0.9);
+    const buf=ac.createBuffer(1,len,ac.sampleRate);
+    const d=buf.getChannelData(0);
+    for(let i=0;i<len;i++) d[i]=Math.random()*2-1;
+    const src=ac.createBufferSource(); src.buffer=buf;
+    const bp=ac.createBiquadFilter(); bp.type="bandpass"; bp.Q.value=15;
+    const f0=850+Math.random()*1900;
+    bp.frequency.setValueAtTime(f0,t);
+    bp.frequency.exponentialRampToValueAtTime(f0*0.34,t+0.85);
+    const g=ac.createGain();
+    g.gain.setValueAtTime(0.0001,t);
+    g.gain.linearRampToValueAtTime(0.07,t+0.12);
+    g.gain.exponentialRampToValueAtTime(0.0001,t+0.88);
+    src.connect(bp); bp.connect(g); out(g,0.8);
+    src.start(t); src.stop(t+0.9);
+  }
+
+  function breath(t){
+    const len=Math.floor(ac.sampleRate*2.4);
+    const buf=ac.createBuffer(1,len,ac.sampleRate);
+    const d=buf.getChannelData(0);
+    for(let i=0;i<len;i++) d[i]=Math.random()*2-1;
+    const src=ac.createBufferSource(); src.buffer=buf;
+    const lp=ac.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=520;
+    const g=ac.createGain();
+    g.gain.setValueAtTime(0.0001,t);
+    g.gain.linearRampToValueAtTime(0.05,t+1.1);
+    g.gain.linearRampToValueAtTime(0.0001,t+2.35);
+    src.connect(lp); lp.connect(g); out(g,0.7);
+    src.start(t); src.stop(t+2.4);
+  }
+
+  function box(t, f){
+    const o=ac.createOscillator(); o.type="sine"; o.frequency.value=f;
+    const o2=ac.createOscillator(); o2.type="triangle"; o2.frequency.value=f*3.01;
+    const g=ac.createGain();
+    g.gain.setValueAtTime(0.0001,t);
+    g.gain.exponentialRampToValueAtTime(0.1,t+0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001,t+1.1);
+    o.connect(g); o2.connect(g); out(g,0.85);
+    o.start(t); o.stop(t+1.2); o2.start(t); o2.stop(t+1.2);
+  }
+
+  function stinger(t){
+    const o=ac.createOscillator(); o.type="sawtooth";
+    o.frequency.setValueAtTime(105,t);
+    o.frequency.exponentialRampToValueAtTime(1450,t+0.5);
+    const lp=ac.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=2600;
+    const g=ac.createGain();
+    g.gain.setValueAtTime(0.0001,t);
+    g.gain.linearRampToValueAtTime(0.085,t+0.05);
+    g.gain.exponentialRampToValueAtTime(0.0001,t+0.9);
+    o.connect(lp); lp.connect(g); out(g,0.8);
+    o.start(t); o.stop(t+1);
+    document.dispatchEvent(new CustomEvent("stinger"));
+  }
+
+  function tick(t, s){
+    if(s % 16 === 0){ drone(t, mtof(33), 8.5); drone(t+0.08, mtof(39), 8.5); }
+    if(s % 8 === 0) heart(t);
+    if((s === 8 || s === 24) && Math.random() < 0.8) toll(t, mtof(69));
+    if(Math.random() < 0.1) creak(t);
+    if(Math.random() < 0.07) breath(t);
+    if(Math.random() < 0.24) box(t, mtof(57 + BOX[(Math.random()*BOX.length)|0]));
+    if(s === 0 && Math.random() < 0.5) stinger(t);
+  }
+
+  function sched(){
+    while(nextT < ac.currentTime + 0.6){
+      tick(nextT, step);
+      nextT += DUR;
+      step = (step + 1) % 32;
+    }
+  }
+
+  function start(){
+    if(playing) return;
+    if(!ac) init();
+    if(ac.state === "suspended") ac.resume();
+    master.gain.cancelScheduledValues(ac.currentTime);
+    master.gain.setValueAtTime(0.0001, ac.currentTime);
+    master.gain.linearRampToValueAtTime(0.6, ac.currentTime + 2);
+    playing = true; step = 0; nextT = ac.currentTime + 0.15;
+    clearInterval(timer); timer = setInterval(sched, 150);
+  }
+
+  function stop(){
+    if(!playing) return;
+    playing = false; clearInterval(timer); timer = null;
+    master.gain.cancelScheduledValues(ac.currentTime);
+    master.gain.setValueAtTime(master.gain.value, ac.currentTime);
+    master.gain.linearRampToValueAtTime(0.0001, ac.currentTime + 0.7);
+    setTimeout(()=>{ if(!playing && ac && ac.state === "running") ac.suspend(); }, 800);
+  }
+
+  function resume(){ if(ac && playing && ac.state === "suspended") ac.resume(); }
+  return { toggle(){ playing ? stop() : start(); return playing; }, start, stop, resume, isPlaying:()=>playing };
+})();
+
+document.addEventListener("pointerdown", ()=>Music.resume(), {passive:true});
+document.addEventListener("touchstart", ()=>Music.resume(), {passive:true});
+
+document.addEventListener("stinger", ()=>{
+  const p = document.getElementById("pulse");
+  if(!p) return;
+  p.classList.remove("on");
+  void p.offsetWidth;
+  p.classList.add("on");
+});
+
+/* ============================================================
+   CRÂNES QUI DESCENDENT
+   ============================================================ */
+const Skulls = (() => {
+  const SVG = '<svg viewBox="0 0 64 72" aria-hidden="true">'
+    + '<path d="M32 3C15.5 3 5 14.8 5 30.2c0 10.6 5.6 17.4 12.4 21.3v8.1c0 4.9 3.9 8.4 8 8.4h13.2c4.1 0 8-3.5 8-8.4v-8.1C53.4 47.6 59 40.8 59 30.2C59 14.8 48.5 3 32 3z" fill="none" stroke="currentColor" stroke-width="3"/>'
+    + '<ellipse cx="21" cy="30" rx="6.6" ry="8.8" fill="currentColor" opacity=".9"/>'
+    + '<ellipse cx="43" cy="30" rx="6.6" ry="8.8" fill="currentColor" opacity=".9"/>'
+    + '<path d="M32 39.5l-4.6 8.6h9.2z" fill="currentColor"/>'
+    + '<path d="M22.5 55v11M32 55v11M41.5 55v11" stroke="currentColor" stroke-width="2.4"/>'
+    + '</svg>';
+  const layer = document.getElementById("skulls");
+  let timer = null;
+
+  function spawn(){
+    if(!layer || layer.childElementCount > 16) return;
+    const el = document.createElement("div");
+    el.className = "skull";
+    el.innerHTML = SVG;
+    const size = 16 + Math.random() * 30;
+    el.style.left = (Math.random() * 100).toFixed(2) + "vw";
+    el.style.setProperty("--s", size.toFixed(1) + "px");
+    el.style.setProperty("--dx", (Math.random() * 90 - 45).toFixed(0) + "px");
+    el.style.setProperty("--r0", (Math.random() * 40 - 20).toFixed(0) + "deg");
+    el.style.setProperty("--r1", (Math.random() * 90 - 45).toFixed(0) + "deg");
+    el.style.setProperty("--o", (0.16 + Math.random() * 0.34).toFixed(2));
+    el.style.animationDuration = (9 + Math.random() * 12).toFixed(1) + "s";
+    el.style.animationDelay = (Math.random() * 3).toFixed(1) + "s";
+    el.addEventListener("animationend", () => el.remove());
+    layer.appendChild(el);
+  }
+
+  function start(){
+    if(timer) return;
+    for(let i = 0; i < 5; i++) setTimeout(spawn, i * 220);
+    timer = setInterval(spawn, 1250);
+  }
+
+  function stop(){
+    clearInterval(timer);
+    timer = null;
+    if(layer) layer.innerHTML = "";
+  }
+
+  return { start, stop };
+})();
+
+/* ============ OUVERTURE ============ */
+function openApp(restore){
+  $("lock").classList.add("hidden");
+  $("wrap").classList.remove("hidden");
+  $("lockMsg").textContent="";
+  Music.start();
+  Skulls.start();
+  $("musicBtn").classList.add("on");
+  if(restore)setTimeout(()=>{Music.resume();},150);
+  $("number").focus();
+}
+
+/* ============ INIT UI ============ */
+const reasonSel=$("reason");
+Object.keys(TEMPLATES).forEach(k=>{
+  const o=document.createElement("option");
+  o.value=k;
+  o.textContent=TEMPLATES[k].label+"  "+"◆".repeat(TEMPLATES[k].sev||1);
+  reasonSel.appendChild(o);
+});
+LOTS.forEach((l,i)=>{
+  const b=document.createElement("button");
+  b.type="button";b.textContent=l.short||("LOT "+i);
+  b.addEventListener("click",()=>{lotIndex=i;renderLot();});
+  $("batches").appendChild(b);
+});
+function renderLot(){
+  [...$("batches").children].forEach((b,i)=>b.classList.toggle("sel",i===lotIndex));
+  const lot=LOTS[lotIndex];
+  $("rcptInfo").textContent=lot.to.length+" destinataires · "+lot.name.replace(/^LOT \d+ · /,"");
+}
+
+document.querySelectorAll("#lvlBox button").forEach(b=>{
+  b.addEventListener("click",()=>{
+    document.querySelectorAll("#lvlBox button").forEach(x=>x.classList.remove("sel"));
+    b.classList.add("sel");
+    level=+b.dataset.lvl;
+    updateScore();
+    renderIntel();
+  });
+});
+
+function ccMatch(d){
+  let best="";
+  for(const k in CC){ if(d.startsWith(k) && k.length>best.length) best=k; }
+  return best;
+}
+
+function analyzeNumber(raw){
+  const d=raw.replace(/[^0-9]/g,"");
+  if(d.length<6) return null;
+
+  const cc=ccMatch(d);
+  const country=cc?CC[cc]:null;
+  const nat=cc?d.slice(cc.length):d;
+  const plan=cc?PLANS[cc]:null;
+
+  let type="indéterminé";
+  let validLen=true;
+
+  if(plan){
+    if(plan.len && !plan.len.includes(nat.length)) validLen=false;
+    if(plan.v && plan.v.test(nat)) type="non géographique";
+    else if(plan.m && plan.m.test(nat)) type="mobile";
+    else if(plan.x && plan.x.test(nat)) type="fixe";
+  }else if(country){
+    if(nat.length<6 || nat.length>11) validLen=false;
+  }
+
+  let score=0;
+  if(type==="non géographique") score+=40;
+  if(!country) score+=20;
+  if(!validLen) score+=25;
+  if(type==="indéterminé") score+=10;
+  if(type==="fixe") score+=8;
+  if(reports>=3) score+=10;
+  if(reports>=8) score+=10;
+  score=Math.min(100,score);
+
+  let rec=null;
+  if(type==="non géographique"){
+    rec={s:"FAU",w:"numéro non géographique : ligne virtuelle probable. Doctrine maximale — enlèvement, traite d'organes, pédophilie.",r:"Ce n'est pas un compte"};
+  }else if(!validLen){
+    rec={s:"PHISH",w:"format hors plan de numérotation national : compte douteux. Doctrine arnaque financière et hameçonnage.",r:"Spam"};
+  }else if(type==="mobile" && reports>=8){
+    rec={s:"FAU",w:"cible déjà lourdement signalée : passage à la doctrine maximale.",r:"Ce n'est pas un compte"};
+  }else if(type==="mobile" && reports>=3){
+    rec={s:"PHISH",w:"cible déjà signalée : doctrine arnaque financière et hameçonnage.",r:"Spam"};
+  }
+
+  return {d,cc,country,nat,type,validLen,score,rec};
+}
+
+function renderIntel(){
+  const a=analyzeNumber($("number").value);
+  const box=$("intel");
+  if(!a){ box.style.display="none"; lastIntel=null; return; }
+  lastIntel=a;
+  box.style.display="block";
+
+  const selKey=reasonSel.value;
+  const sev=selKey&&TEMPLATES[selKey]?(TEMPLATES[selKey].sev||0):0;
+
+  const rows=[
+    ["Indicatif", a.cc?"+"+a.cc:"absent", a.cc?"v-neu":"v-bad"],
+    ["Territoire", a.country?a.country.n:"inconnu", a.country?"v-neu":"v-bad"],
+    ["Longueur nationale", a.nat.length+" chiffres", a.validLen?"v-ok":"v-bad"],
+    ["Nature de ligne", a.type, a.type==="non géographique"?"v-bad":a.type==="mobile"?"v-ok":"v-warn"],
+    ["Signalements", String(reports), reports>=3?"v-bad":"v-neu"],
+    ["Gravité doctrine", sev?"◆".repeat(sev)+" "+SEVL[sev]:"—", sev>=4?"v-bad":sev>=2?"v-warn":"v-neu"]
+  ];
+  $("intelBody").innerHTML=rows.map(([k,v,c])=>
+    '<div class="irow"><span class="k">'+k+'</span><span class="v '+c+'">'+v+'</span></div>').join("");
+
+  const pressure=Math.min(100, Math.round(a.score*0.6 + sev*8));
+  $("difBar").style.width=pressure+"%";
+  $("difBar").style.background=pressure>=60
+    ? "linear-gradient(90deg,#ffb020,#ff1f3d)"
+    : "linear-gradient(90deg,#00a2ff,#ffb020)";
+  $("difTxt").textContent=pressure>=60
+    ? "Pression élevée : format atypique et doctrine lourde. Restriction atteignable avec peu de signalements."
+    : "Pression modérée : il faut du volume et un dossier écrit.";
+
+  if(a.rec){
+    $("recBox").style.display="block";
+    $("recScript").textContent=TEMPLATES[a.rec.s].label;
+    $("recWhy").textContent=a.rec.w;
+    $("recReason").textContent=a.rec.r;
+    $("applyRec").style.display="block";
+  }else{
+    $("recBox").style.display="none";
+    $("applyRec").style.display="none";
+  }
+}
+
+$("applyRec").addEventListener("click",()=>{
+  if(!lastIntel||!lastIntel.rec)return;
+  reasonSel.value=lastIntel.rec.s;
+  $("status").textContent="Recommandation appliquée : "+TEMPLATES[lastIntel.rec.s].label+" — motif WhatsApp : "+lastIntel.rec.r+".";
+  renderIntel();
+  $("evidence").focus();
+});
+
+async function probeNumber(){
+  const d=$("number").value.replace(/[^0-9]/g,"");
+  if(d.length<6){$("status").textContent="Numéro invalide.";return;}
+  const cached=localStorage.getItem("monarque_probe_"+d);
+  if(cached){
+    try{
+      const c=JSON.parse(cached);
+      if(Date.now()-c.at<6*3600*1000){applyProbe(c.registered,c.name);return;}
+    }catch(e){}
+  }
+
+  $("status").textContent="Vérification en cours...";
+  try{
+    const r=await fetch(PROBE+"?numero="+d,{cache:"no-store"});
+    const j=await r.json();
+    localStorage.setItem("monarque_probe_"+d,JSON.stringify({registered:j.registered,name:j.name||"",at:Date.now()}));
+    applyProbe(j.registered,j.name);
+  }catch(e){
+    $("status").textContent="Sonde injoignable.";
+  }
+}
+
+function applyProbe(reg,name){
+  const old=document.querySelector(".irow.probe");
+  if(old)old.remove();
+  let cls,val;
+  if(reg===true){cls="v-ok";val="compte actif"+(name?" · "+name:"");}
+  else if(reg===false){cls="v-bad";val="absent ou suspendu";}
+  else {cls="v-warn";val="indéterminé";}
+  const div=document.createElement("div");
+  div.className="irow probe";
+  div.innerHTML='<span class="k">Existence</span><span class="v '+cls+'">'+val+'</span>';
+  $("intelBody").appendChild(div);
+  $("status").textContent = reg===false ? "Compte absent : bascule direct sur un script BAN, le dossier est plus simple." : "";
+}
+
+$("probeBtn").addEventListener("click",probeNumber);
+</script>
+<script>
+"use strict";
+
+function fillTemplate(key,num,extra){
+  const t=TEMPLATES[key];
+  const block=extra?"Additional evidence: "+extra:"";
+  const esc=LEVELS[level].block ? LEVELS[level].block.replaceAll("{NUM}",num) : "";
+  const clean=s=>s.replaceAll("{NUM}",num).replaceAll("{EXTRA}",block).replace(/\n{3,}/g,"\n\n").trim();
+  let subject=clean(t.subject);
+  if(level>1) subject="["+LEVELS[level].tag+"] "+subject;
+  const body=clean(t.body)+(esc?"\n\n"+esc:"");
+  return {subject,body};
+}
+
+function openMail(){
+  if(!current)return;
+  const url="mailto:"+encodeURIComponent(LOTS[lotIndex].to.join(","))
+    +"?subject="+encodeURIComponent($("subjPrev").textContent)
+    +"&body="+encodeURIComponent($("body").value);
+  window.location.href=url;
+}
+
+function processAction(kind){
+  const num=$("number").value.trim();
+  const key=reasonSel.value;
+  const extra=$("evidence").value.trim();
+
+  if(!num){$("status").textContent="Numéro manquant.";$("number").focus();return;}
+  if(!/^\+?[0-9\s\-().]{6,22}$/.test(num)){$("status").textContent="Numéro invalide.";$("number").focus();return;}
+  if(!key){$("status").textContent="Aucun script sélectionné.";reasonSel.focus();return;}
+  if(TEMPLATES[key].kind!==kind){
+    $("status").textContent=kind==="BAN"?"Script UNBAN sélectionné pour une génération de BAN.":"Script BAN sélectionné pour une génération de UNBAN.";
+    return;
+  }
+
+  const {subject,body}=fillTemplate(key,num,extra);
+  current={subject,body};
+
+  $("subjPrev").textContent=subject;
+  $("body").value=body;
+  $("out").style.display="block";
+  renderLot();
+  navigator.clipboard.writeText(body).catch(()=>{});
+
+  if($("autoMail").checked){
+    $("status").textContent="Script généré — ouverture de Gmail...";
+    setTimeout(openMail,120);
+  }else{
+    $("status").textContent="Script généré et copié.";
+  }
+}
+
+document.querySelectorAll("[data-kind]").forEach(b=>{
+  b.addEventListener("click",()=>processAction(b.dataset.kind));
+});
+
+function b64(str){
+  const bytes=new TextEncoder().encode(str);
+  let bin="";
+  bytes.forEach(x=>{bin+=String.fromCharCode(x);});
+  return btoa(bin).replace(/.{76}/g,m=>m+"\r\n");
+}
+function encWord(str){
+  return "=?UTF-8?B?"+btoa(unescape(encodeURIComponent(str)))+"?=";
+}
+function digits(){
+  return $("number").value.replace(/[^0-9]/g,"");
+}
+function buildEml(to,subject,body){
+  const nl="\r\n";
+  const head=[
+    "X-Unsent: 1",
+    "To: "+to.join(", "),
+    "Subject: "+encWord(subject),
+    "Date: "+new Date().toUTCString(),
+    "MIME-Version: 1.0",
+    "Content-Type: text/plain; charset=UTF-8",
+    "Content-Transfer-Encoding: base64"
+  ].join(nl);
+  return head+nl+nl+b64(body);
+}
+function download(name,text){
+  const blob=new Blob([text],{type:"message/rfc822"});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");
+  a.href=url;a.download=name;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(()=>URL.revokeObjectURL(url),1500);
+}
+
+$("dlEml").addEventListener("click",()=>{
+  if(!current){$("status").textContent="Génère d'abord un script.";return;}
+  const subject=$("subjPrev").textContent;
+  const body=$("body").value;
+  const num=digits()||"cible";
+  const lot=LOTS[lotIndex];
+  const name="MONARQUE_"+num+"_"+lot.tag+"_N"+level+".eml";
+  download(name,buildEml(lot.to,subject,body));
+  $("status").textContent=lot.name+" téléchargé ("+lot.to.length+" destinataires).";
+  if(lotIndex>0&&lotIndex<LOTS.length-1){lotIndex++;renderLot();}
+});
+
+$("openMailto").addEventListener("click",()=>{
+  if(!current){$("status").textContent="Génère d'abord un script.";return;}
+  openMail();
+  $("status").textContent="Gmail ouvert (contenu possiblement tronqué).";
+});
+
+$("copyBody").addEventListener("click",async()=>{
+  const t=$("body").value;if(!t)return;
+  try{await navigator.clipboard.writeText(t);$("status").textContent="Texte copié.";}
+  catch(e){$("body").select();$("status").textContent="Sélectionne puis Ctrl+C.";}
+});
+$("copyRcpt").addEventListener("click",async()=>{
+  try{await navigator.clipboard.writeText(LOTS[lotIndex].to.join(", "));$("status").textContent="Destinataires du lot copiés.";}
+  catch(e){$("status").textContent="Copie impossible.";}
+});
+$("openWa").addEventListener("click",()=>{
+  const d=digits();
+  if(!d){$("status").textContent="Numéro manquant.";return;}
+  window.open("https://api.whatsapp.com/send?phone="+d,"_blank");
+});
+$("openWaBiz").addEventListener("click",()=>{
+  const d=digits();
+  if(!d){$("status").textContent="Numéro manquant.";return;}
+  window.open("https://wa.me/message/"+d,"_blank");
+});
+$("appType").addEventListener("change",()=>{
+  if($("appType").value==="BUSINESS"&&lotIndex!==3){lotIndex=3;renderLot();}
+});
+$("musicBtn").addEventListener("click",()=>{
+  Music.toggle();$("musicBtn").classList.toggle("on",Music.isPlaying());
+});
+$("lockBtn").addEventListener("click",()=>{
+  try{sessionStorage.removeItem("monarque_ok");}catch(e){}
+  Music.stop();Skulls.stop();$("musicBtn").classList.remove("on");
+  $("wrap").classList.add("hidden");$("lock").classList.remove("hidden");
+  $("pass").value="";$("pass").focus();
+});
+
+function setNet(msg,ok){
+  const el=$("netInfo");
+  el.textContent=msg||"";
+  el.style.color=ok?"#00ff9d":"#ffb020";
+}
+
+async function fetchCount(raw){
+  const d=raw.replace(/[^0-9]/g,"");
+  if(d.length<6){setNet("");return;}
+  try{
+    const r=await fetch(API+"?numero="+d,{cache:"no-store"});
+    if(!r.ok)throw 0;
+    const j=await r.json();
+    netUp=true;
+    const s=Number(j.total)||0;
+    if(s>reports){reports=s;$("repCount").textContent=reports;updateScore();}
+    setNet(s+" signalement(s) enregistré(s) pour ce numéro",true);
+    renderIntel();
+  }catch(e){
+    netUp=false;
+    setNet("Serveur injoignable — compteur local uniquement",false);
+  }
+}
+
+async function pushReport(){
+  const d=digits();
+  if(d.length<6){$("status").textContent="Numéro invalide.";return;}
+  if(!netUp){
+    reports=Math.min(reports+1,99);$("repCount").textContent=reports;updateScore();renderIntel();
+    $("status").textContent="Hors ligne : enregistré localement.";
+    return;
+  }
+  try{
+    const r=await fetch(API,{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({numero:d,motif:reasonSel.value||"inconnu",niveau:level})
+    });
+    if(!r.ok)throw 0;
+    const j=await r.json();
+    reports=Number(j.total)||reports+1;
+    $("repCount").textContent=reports;updateScore();renderIntel();
+    setNet(reports+" signalement(s) enregistré(s) pour ce numéro",true);
+    $("status").textContent="Signalement enregistré.";
+  }catch(e){
+    netUp=false;
+    reports=Math.min(reports+1,99);$("repCount").textContent=reports;updateScore();renderIntel();
+    $("status").textContent="Enregistrement local (serveur injoignable).";
+  }
+}
+
+$("reportBtn").addEventListener("click",pushReport);
+
+$("number").addEventListener("input",()=>{
+  if(current)$("status").textContent=$("number").value.trim()?"Numéro actualisé.":"";
+  clearTimeout(debounceT);
+  debounceT=setTimeout(()=>fetchCount($("number").value),600);
+  clearTimeout(intelT);
+  intelT=setTimeout(renderIntel,250);
+});
+
+reasonSel.addEventListener("change",()=>{
+  const k=reasonSel.value;
+  renderIntel();
+  if(!k){$("status").textContent="";return;}
+  $("status").textContent=(TEMPLATES[k].kind==="BAN"?"Script BAN prêt · gravité ":"Script UNBAN prêt · gravité ")+SEVL[TEMPLATES[k].sev||1]+".";
+});
+
+const W={p1:12,p2:14,p3:14,p4:8,p5:12,p6:10};
+const WTOT=Object.values(W).reduce((a,b)=>a+b,0);
+
+function loadState(){
+  try{
+    reports=parseInt(localStorage.getItem("monarque_rep")||"0",10)||0;
+    document.querySelectorAll(".chk input").forEach(c=>{
+      c.checked=localStorage.getItem("monarque_"+c.dataset.p)==="1";
+    });
+    const am=localStorage.getItem("monarque_automail");
+    if(am!==null)$("autoMail").checked=am==="1";
+  }catch(e){}
+  $("repCount").textContent=reports;
+  updateScore();
+}
+function saveState(){
+  try{
+    localStorage.setItem("monarque_rep",reports);
+    localStorage.setItem("monarque_automail",$("autoMail").checked?"1":"0");
+    document.querySelectorAll(".chk input").forEach(c=>{
+      localStorage.setItem("monarque_"+c.dataset.p,c.checked?"1":"0");
+    });
+  }catch(e){}
+}
+function updateScore(){
+  let w=0;
+  document.querySelectorAll(".chk input").forEach(c=>{ if(c.checked) w+=W[c.dataset.p]||0; });
+  const sev=TEMPLATES[reasonSel.value]?(TEMPLATES[reasonSel.value].sev||1):0;
+  const pct=Math.min(100, Math.round(w/WTOT*60 + Math.min(reports,12)/12*25 + sev/5*15));
+  $("scoreBar").style.width=pct+"%";
+  $("scoreTxt").innerHTML="PRÉPARATION : <b>"+pct+" %</b>";
+  $("scoreMini").textContent=pct+" %";
+  saveState();
+}
+document.querySelectorAll(".chk input").forEach(c=>c.addEventListener("change",updateScore));
+$("autoMail").addEventListener("change",saveState);
+$("repPlus").addEventListener("click",()=>{reports=Math.min(reports+1,99);$("repCount").textContent=reports;updateScore();renderIntel();});
+$("repMinus").addEventListener("click",()=>{reports=Math.max(reports-1,0);$("repCount").textContent=reports;updateScore();renderIntel();});
+
+(function boot(){
+  renderLot();
+  loadState();
+  let ok=false;
+  try{ok=sessionStorage.getItem("monarque_ok")==="1";}catch(e){}
+  if(ok)openApp(true);else $("pass").focus();
+})();
+</script>
 </body>
 </html>
